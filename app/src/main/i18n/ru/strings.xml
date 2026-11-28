@@ -200,7 +200,7 @@
     <string name="settings_section_extras">Дополнительно по умолчанию</string>
     <string name="settings_section_network">Сеть</string>
     <string name="settings_section_tools">Инструменты</string>
-    <string name="settings_section_updates">yt-dlp</string>
+    <string name="settings_section_updates">Обновления</string>
     <string name="settings_sponsorblock">Вырезать сегменты SponsorBlock</string>
     <string name="settings_subtitles">Скачивать субтитры</string>
     <string name="settings_theme">Тема</string>
@@ -237,4 +237,16 @@
     <string name="unit_tb">ТБ</string>
     <string name="unknown_channel">Неизвестный канал</string>
     <string name="url_hint">Вставьте ссылку — YouTube, TikTok, …</string>
+    <string name="update_app_available">Доступна новая версия %1$s</string>
+    <string name="update_app_current_version">Текущая версия %1$s</string>
+    <string name="update_app_failed">Не удалось проверить или установить обновление. Попробуйте снова.</string>
+    <string name="update_app_now">Обновить приложение</string>
+    <string name="update_app_title">Обновление приложения</string>
+    <string name="update_app_up_to_date">У вас последняя версия</string>
+    <string name="update_check">Проверить обновления</string>
+    <string name="update_checking">Проверка…</string>
+    <string name="update_downloading">Загрузка…</string>
+    <string name="update_open_release">Открыть релиз</string>
+    <string name="update_unknown_sources">Разрешите установку приложений из этого источника для обновления</string>
+    <string name="update_unknown_sources_open">Открыть настройки</string>
 </resources>

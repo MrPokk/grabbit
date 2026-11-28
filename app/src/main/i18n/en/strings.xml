@@ -186,7 +186,7 @@
     <string name="settings_section_extras">Default extras</string>
     <string name="settings_section_network">Network</string>
     <string name="settings_section_tools">Tools</string>
-    <string name="settings_section_updates">yt-dlp</string>
+    <string name="settings_section_updates">Updates</string>
     <string name="settings_sponsorblock">Cut SponsorBlock segments</string>
     <string name="settings_subtitles">Download subtitles</string>
     <string name="settings_theme">Theme</string>
@@ -223,4 +223,16 @@
     <string name="unit_tb">TB</string>
     <string name="unknown_channel">Unknown channel</string>
     <string name="url_hint">Paste a link — YouTube, TikTok, …</string>
+    <string name="update_app_available">New version %1$s available</string>
+    <string name="update_app_current_version">Current version %1$s</string>
+    <string name="update_app_failed">Couldn\'t check or install the update. Try again.</string>
+    <string name="update_app_now">Update app</string>
+    <string name="update_app_title">App update</string>
+    <string name="update_app_up_to_date">You have the latest version</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_downloading">Downloading…</string>
+    <string name="update_open_release">Open release</string>
+    <string name="update_unknown_sources">Allow installing apps from this source to update</string>
+    <string name="update_unknown_sources_open">Open settings</string>
 </resources>

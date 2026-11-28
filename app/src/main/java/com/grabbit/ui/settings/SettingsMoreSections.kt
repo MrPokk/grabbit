@@ -139,6 +139,8 @@ internal fun UpdatesSection(
             checked = settings.autoCheckUpdates,
             onCheckedChange = viewModel::setAutoCheckUpdates,
         )
+        HorizontalDivider()
+        AppUpdateContent()
     }
 }
 

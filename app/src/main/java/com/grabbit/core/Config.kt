@@ -166,3 +166,23 @@ object UiValues {
     val CONTAINERS = listOf("mp4", "mkv", "webm")
     val AUDIO_FORMATS = listOf("mp3", "m4a", "opus", "flac")
 }
+
+object AppUpdate {
+    // Canonical release source; releases publish `grabbit-<abi>-release.apk` + `grabbit-universal-release.apk`.
+    const val GITHUB_API_BASE = "https://api.github.com"
+    const val REPO_OWNER = "MrPokk"
+    const val REPO_NAME = "grabbit"
+    const val LATEST_RELEASE_PATH = "/repos/$REPO_OWNER/$REPO_NAME/releases/latest"
+
+    const val ASSET_PREFIX = "grabbit-"
+    const val ASSET_SUFFIX = "-release.apk"
+    const val UNIVERSAL_ASSET_NAME = "grabbit-universal-release.apk"
+    const val SHA256SUMS_ASSET_NAME = "sha256sums.txt"
+    const val APK_MIME_TYPE = "application/vnd.android.package-archive"
+    const val UPDATE_DIR_NAME = "apk-updates"
+
+    const val HTTP_TIMEOUT_SECONDS = 30L
+
+    // Named notification id (`DownloadNotificationManager.CHANNEL_UPDATES` channel).
+    const val NOTIFICATION_ID_APP_UPDATE = 4_200
+}
