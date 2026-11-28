@@ -6,6 +6,10 @@ import com.grabbit.core.Cache
 import com.grabbit.data.db.AppDatabase
 import com.grabbit.data.db.HistoryDao
 import com.grabbit.data.db.Migrations
+import com.grabbit.data.update.AndroidApkInstaller
+import com.grabbit.data.update.AppUpdateSource
+import com.grabbit.data.update.GitHubReleasesUpdateSource
+import com.grabbit.data.update.UpdateInstaller
 import com.grabbit.data.ytdlp.FetchCacheDao
 import com.grabbit.data.ytdlp.FetchCacheDatabase
 import com.grabbit.data.ytdlp.FetchMemoryCache
@@ -46,6 +50,16 @@ object AppModule {
 
     @Provides
     fun provideFetchCacheDao(database: FetchCacheDatabase): FetchCacheDao = database.fetchCacheDao()
+
+    @Provides
+    @Singleton
+    fun provideAppUpdateSource(): AppUpdateSource = GitHubReleasesUpdateSource()
+
+    @Provides
+    @Singleton
+    fun provideUpdateInstaller(
+        @ApplicationContext context: Context,
+    ): UpdateInstaller = AndroidApkInstaller(context)
 
     @Provides
     @Singleton

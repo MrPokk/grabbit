@@ -51,6 +51,7 @@ data class AppSettings(
     val customFolderUri: String? = null,
     val autoCheckUpdates: Boolean = true,
     val lastUpdateCheck: Long = 0L,
+    val lastAppUpdateCheck: Long = 0L,
     val language: String? = null,
     val extractionEngine: ExtractionEnginePreference = ExtractionEnginePreference.DEFAULT,
 ) {
@@ -87,6 +88,7 @@ class SettingsRepository
             val EXTRACTION_ENGINE = stringPreferencesKey("extraction_engine")
             val AUTO_UPDATE = booleanPreferencesKey("auto_update")
             val LAST_UPDATE = longPreferencesKey("last_update")
+            val LAST_APP_UPDATE = longPreferencesKey("last_app_update")
         }
 
         val settings: Flow<AppSettings> =
@@ -127,6 +129,7 @@ class SettingsRepository
                         customFolderUri = prefs[Keys.FOLDER_URI],
                         autoCheckUpdates = prefs[Keys.AUTO_UPDATE] ?: defaults.autoCheckUpdates,
                         lastUpdateCheck = prefs[Keys.LAST_UPDATE] ?: defaults.lastUpdateCheck,
+                        lastAppUpdateCheck = prefs[Keys.LAST_APP_UPDATE] ?: defaults.lastAppUpdateCheck,
                         language = prefs[Keys.LANGUAGE]?.takeIf { it in Languages.SUPPORTED },
                         extractionEngine = ExtractionEnginePreference.fromKey(prefs[Keys.EXTRACTION_ENGINE]),
                     )
@@ -194,6 +197,8 @@ class SettingsRepository
             edit { it[Keys.EXTRACTION_ENGINE] = preference.key }
 
         suspend fun setLastUpdateCheck(timestamp: Long) = edit { it[Keys.LAST_UPDATE] = timestamp }
+
+        suspend fun setLastAppUpdateCheck(timestamp: Long) = edit { it[Keys.LAST_APP_UPDATE] = timestamp }
 
         private suspend fun edit(block: (MutablePreferences) -> Unit) {
             context.settingsStore.edit { block(it) }

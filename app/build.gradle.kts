@@ -105,7 +105,10 @@ android {
 
         // The bundled yt-dlp / python / ffmpeg binaries ship for these ABIs only.
         // ABI splits produce one APK per ABI plus a fat universal APK.
-        // ndk.abiFilters is not set here; splits controls which ABIs are packaged per APK.
+        // EXPERIMENT (scratch branch): restrict packaged ABIs.
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+        }
     }
 
     splits {
