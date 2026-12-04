@@ -31,6 +31,9 @@ val localeCodes =
         .orEmpty()
 val generatedI18nRes = layout.buildDirectory.dir("generated/i18n/res")
 
+// The bundled yt-dlp / python / ffmpeg binaries ship for these ABIs only; single source for filters and splits.
+val shippedAbis = listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -105,11 +108,9 @@ android {
             localeCodes.joinToString(prefix = "new String[]{", postfix = "}") { "\"$it\"" },
         )
 
-        // The bundled yt-dlp / python / ffmpeg binaries ship for these ABIs only.
         // ABI splits produce one APK per ABI plus a fat universal APK.
-        // EXPERIMENT (scratch branch): restrict packaged ABIs.
         ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+            abiFilters += shippedAbis
         }
     }
 
@@ -117,7 +118,7 @@ android {
         abi {
             isEnable = true
             reset()
-            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            include(*shippedAbis.toTypedArray())
             isUniversalApk = true
         }
     }
@@ -179,7 +180,7 @@ android {
     androidResources {
         generateLocaleConfig = true
         // Only ship locales the app actually translates.
-        localeFilters.addAll(listOf("en", "ru"))
+        localeFilters.addAll(localeCodes)
     }
 
     lint {

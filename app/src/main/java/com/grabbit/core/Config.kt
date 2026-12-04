@@ -187,6 +187,5 @@ object AppUpdate {
 
     const val HTTP_TIMEOUT_SECONDS = 30L
 
-    // Named notification id (`DownloadNotificationManager.CHANNEL_UPDATES` channel).
     const val NOTIFICATION_ID_APP_UPDATE = 4_200
 }

@@ -50,8 +50,6 @@ class ChunkPlannerTest {
         assertEquals(10_000_000, expectedStart)
     }
 
-    // ---- resume ----
-
     @Test
     fun remainingSkipsCompletedIndices() {
         val planned = ChunkPlanner.plan(4096, 1024)

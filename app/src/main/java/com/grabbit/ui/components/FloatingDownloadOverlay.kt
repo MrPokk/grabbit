@@ -113,7 +113,6 @@ fun FloatingDownloadOverlay(
         val centerX = horizontalPosition.value.roundToInt()
         val centerY = verticalPosition.value.roundToInt()
 
-        // Visual circle (36dp) — original positioning (top-left at position, content centered inside)
         Box(
             modifier =
                 Modifier
@@ -140,7 +139,6 @@ fun FloatingDownloadOverlay(
                 isDragging = isDragging,
             )
         }
-        // Tap/drag target (80dp) — centered on same position, not clipped
         Box(
             modifier =
                 Modifier

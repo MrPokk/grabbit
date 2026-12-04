@@ -16,8 +16,6 @@ object Motion {
 
     val EmphasisEasing: Easing = LinearOutSlowInEasing
 
-    // Values shared with core are referenced, not redefined.
-
     val NavDurationMs: Int = Timing.NAV_ANIMATION_DURATION_MS
 
     val FloatingSnapDurationMs: Int = Timing.FLOATING_SNAP_DURATION_MS

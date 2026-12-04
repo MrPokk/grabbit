@@ -17,7 +17,7 @@ Every release MUST match this form. No exceptions, no per-release variations.
 
 ### Tag
 
-- `vX.Y.Z` — `v` + `MAJOR.MINOR.BUILD`. Lowercase `v`, semver `X.Y.Z`. No suffixes, no `-animation…`, no `-stable`, no extra words.
+- `vX.Y.Z` is `v` + `MAJOR.MINOR.BUILD`. Lowercase `v`, semver `X.Y.Z`. No suffixes, no `-animation…`, no `-stable`, no extra words.
 - The pipeline creates the tag. Fail if the tag or release already exists.
 - `target` is `main` (default branch). Release from `main`.
 

@@ -8,7 +8,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.grabbit.R
 import com.grabbit.core.AppLog
-import com.grabbit.core.Languages
 import com.grabbit.core.Limits
 import com.grabbit.core.Storage
 import com.grabbit.core.stateInUi
@@ -19,6 +18,7 @@ import com.grabbit.data.settings.SettingsRepository
 import com.grabbit.data.settings.ThemeMode
 import com.grabbit.data.ytdlp.UpdateOutcome
 import com.grabbit.data.ytdlp.YtDlpEngine
+import com.grabbit.ui.applyLanguage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -94,7 +94,7 @@ class SettingsViewModel
         fun setLanguage(tag: String?) =
             viewModelScope.launch {
                 repository.setLanguage(tag)
-                Languages.apply(tag)
+                applyLanguage(tag)
             }
 
         fun setVideoHeight(height: Int) = viewModelScope.launch { repository.setDefaultVideoHeight(height) }

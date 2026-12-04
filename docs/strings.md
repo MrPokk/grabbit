@@ -12,7 +12,7 @@ All user-facing text is an Android resource. Sources live in `app/src/main/i18n/
 ## Languages
 
 - Folder names drive the language list: `BuildConfig.SUPPORTED_LANGUAGES` is generated from the directories, `Languages.SUPPORTED` reads it, and the settings picker lists those tags. `Languages.DEFAULT_LANGUAGE = "en"` is the only named default.
-- Adding a language means creating `i18n/<ISO-code>/` with every key, then adding the code to `androidResources.localeFilters` in `app/build.gradle.kts`, which today lists `en` and `ru` by hand. `localeFilters` is the one place a language is still named twice.
+- Adding a language means creating `i18n/<ISO-code>/` with every key. `BuildConfig.SUPPORTED_LANGUAGES` and `androidResources.localeFilters` are both derived from the `i18n/` directories (`localeCodes` in `app/build.gradle.kts`); no language is named twice.
 - `Languages.tagOf` falls back to the system language, then the default. Never hardcode a locale or country code in a feature.
 - Show language names in their own locale: `Languages.displayName(tag)` uses `locale.getDisplayName(locale)`.
 
@@ -34,5 +34,5 @@ All user-facing text is an Android resource. Sources live in `app/src/main/i18n/
 ## Validation
 
 - Android lint treats `MissingTranslation`, `ExtraTranslation` and `PluralsCandidate` as errors. Do not disable them; fix the resource.
-- `./gradlew lintDebug` catches missing keys within one language directory only. Cross-language key and placeholder parity is reviewed by hand, so diff the `i18n/` folders together.
+- `./gradlew lintDebug` catches missing keys within one language directory only. Cross-language key + placeholder parity is enforced by `I18nParityTest` (`app/src/test`, runs with `testDebugUnitTest`), which compares every `i18n/<code>/` against `en`.
 - A new string needs a `strings_*.xml` file addition only when it belongs to a new area; otherwise extend the matching file in every language.

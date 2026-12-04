@@ -110,8 +110,6 @@ class NewPipeEngine
             }
         }
 
-        // ---- Search ----
-
         /** YouTube search through the InnerTube API: one request, no yt-dlp process. */
         suspend fun searchYouTube(
             query: String,
@@ -133,8 +131,6 @@ class NewPipeEngine
                     .mapNotNull(NewPipeMapper::toSearchResult)
                     .toList()
             }
-
-        // ---- Fetch ----
 
         override suspend fun fetch(
             url: String,
@@ -297,8 +293,6 @@ class NewPipeEngine
             val audio = safeList { extractor.audioStreams }.map(NewPipeMapper::toAudioFormatInfo)
             return (videoOnly + combined + audio).filter { it.isVideo || it.isAudio }
         }
-
-        // ---- Download ----
 
         override suspend fun download(
             spec: DownloadSpec,
@@ -586,8 +580,6 @@ class NewPipeEngine
 
         private fun titleFromUrl(url: String): String =
             url.substringAfterLast('=').substringAfterLast('/').take(MAX_TITLE_FALLBACK)
-
-        // ---- helpers ----
 
         private fun service(): StreamingService = ServiceList.YouTube
 

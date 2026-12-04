@@ -19,8 +19,6 @@ import org.junit.Test
 import java.io.File
 
 class EngineRouterTest {
-    // ---- routing (which engine for which URL) ----
-
     @Test
     fun youtubeUrlsRouteToNewPipeInAuto() {
         val auto = ExtractionEnginePreference.AUTO
@@ -55,8 +53,6 @@ class EngineRouterTest {
             ),
         )
     }
-
-    // ---- fetch fallback ----
 
     @Test
     fun newPipeSuccessIsReturned() =
@@ -127,8 +123,6 @@ class EngineRouterTest {
             assertEquals(1, ytDlp.fetchCalls)
         }
 
-    // ---- download fallback ----
-
     @Test
     fun downloadFallsBackToYtDlpOnEngineFailure() =
         runBlocking {
@@ -184,8 +178,6 @@ class EngineRouterTest {
             assertEquals(1, ytDlp.downloadCalls)
             assertEquals(0, newPipe.downloadCalls)
         }
-
-    // ---- helpers ----
 
     private fun router(
         ytDlp: ExtractionEngine,

@@ -13,7 +13,7 @@ One Room database, one entity, one DAO. It stores finished downloads, not the li
 ## Migrations
 
 - `fallbackToDestructiveMigration` is forbidden. This covers `FetchCacheDatabase` too: dropping the cache tables on a version bump is silent data loss, and the cache follows the same discipline as history.
-- `exportSchema = true` on every `@Database` and KSP writes JSON to `app/schemas/` (`room.schemaLocation`). Commit the new schema file with the migration.
+- `exportSchema = true` on every `@Database` and KSP writes JSON to `app/schemas/` (`room.schemaLocation`). Commit the new schema file with the migration; `app/schemas/README.md` maps each directory and version file to its database.
 - Every version bump adds an explicit `Migration` to `Migrations.ALL` (history) or `Migrations.CACHE` (fetch cache) in `data/db/Migrations.kt`. Both are empty today because both schemas are at version 1.
 - Add a test when a migration changes stored columns, indices or types; a silent break here loses history.
 - Adding a field means: bump the version, write the `ALTER` or table rebuild, append it to `ALL`, commit the schema JSON, and state the old-to-new path in the change description.
@@ -22,6 +22,6 @@ One Room database, one entity, one DAO. It stores finished downloads, not the li
 
 - History lives in `AppDatabase` (`grabbit.db`), provided through Hilt in `di/AppModule.kt`. The metadata fetch cache has its own `FetchCacheDatabase` (`fetch_cache.db`); do not mix history rows into it or add unrelated tables there. The cache is disposable, but its schema is still versioned: a schema change adds a `Migration` to `Migrations.CACHE` instead of dropping the tables.
 - `HistoryDao` is the only writer of history rows. `DownloadEngine` inserts after `MediaSaver` returns a saved URI, never before the file exists.
-- Deleting a history row does not touch the file. `HistoryViewModel.delete` removes the row; `deleteFromDevice` asks `SavedFileDeleter` first and deletes the row only after the file is gone. Keep the two actions separate and keep the failure message.
+- Deleting a history row does not touch the file. `HistoryViewModel.remove` removes the row; `deleteFromDevice` asks `SavedFileDeleter` first and deletes the row only after the file is gone. Keep the two actions separate and keep the failure message.
 - Queries return `Flow` for observation and `suspend` for one-shot reads. Do not block on `.first()` in a composable.
 - Keep SQL in the DAO. Do not build query strings in a screen or ViewModel.

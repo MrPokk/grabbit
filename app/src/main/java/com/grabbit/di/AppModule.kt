@@ -53,7 +53,11 @@ object AppModule {
     @Singleton
     fun provideFetchCacheDatabase(
         @ApplicationContext context: Context,
-    ): FetchCacheDatabase = FetchCacheDatabase.getInstance(context)
+    ): FetchCacheDatabase =
+        Room
+            .databaseBuilder(context.applicationContext, FetchCacheDatabase::class.java, "fetch_cache.db")
+            .apply { Migrations.CACHE.forEach { migration -> addMigrations(migration) } }
+            .build()
 
     @Provides
     fun provideFetchCacheDao(database: FetchCacheDatabase): FetchCacheDao = database.fetchCacheDao()

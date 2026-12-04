@@ -21,7 +21,7 @@ Compose Material 3, one activity, a flat navigation graph and a shared theme. Sc
 | Convert | `ui/convert/ConvertScreen.kt`, `ConvertSections.kt`, `ConvertViewModel.kt` |
 
 - One screen pairs `XxxScreen.kt` with `XxxViewModel.kt`. Split a screen over about 300 lines into same-package composables, not a new package.
-- ViewModels inject repositories through Hilt and expose `StateFlow` built with `stateInUi`. Screens collect with `collectAsStateWithLifecycle()`.
+- ViewModels inject their `data`-layer dependencies through Hilt — a repository when one exists (`DownloadRepository`, `SettingsRepository`, ...), otherwise the `DAO` or engine directly (`HistoryDao`, `SavedFileDeleter`, `FfmpegRunner`, `MediaSaver`, `EngineRouter`, ...) — and expose `StateFlow` built with `stateInUi`. Screens collect with `collectAsStateWithLifecycle()`.
 - A composable takes state and lambdas. Do not call a repository, start a download or format a user string inside it.
 - `AppViewModel` owns app-wide settings and `QueueSummary`; the queue screen gets a shared `QueueViewModel` from `AppRoot`, so opening the floating overlay and the queue screen shows the same state.
 

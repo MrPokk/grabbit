@@ -1,6 +1,5 @@
 package com.grabbit.data.ytdlp
 
-import android.content.Context
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -8,11 +7,9 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
-import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.grabbit.core.AppLog
 import com.grabbit.core.Cache
-import com.grabbit.data.db.Migrations
 import kotlinx.serialization.json.Json
 
 private const val TAG = "FetchCacheSerializer"
@@ -97,24 +94,6 @@ interface FetchCacheDao {
 @Database(entities = [FetchCacheEntity::class], version = 1, exportSchema = true)
 abstract class FetchCacheDatabase : RoomDatabase() {
     abstract fun fetchCacheDao(): FetchCacheDao
-
-    companion object {
-        @Volatile private var instance: FetchCacheDatabase? = null
-
-        fun getInstance(context: Context): FetchCacheDatabase =
-            instance ?: synchronized(this) {
-                val created =
-                    Room
-                        .databaseBuilder(
-                            context.applicationContext,
-                            FetchCacheDatabase::class.java,
-                            "fetch_cache.db",
-                        ).apply { Migrations.CACHE.forEach { migration -> addMigrations(migration) } }
-                        .build()
-                instance = created
-                created
-            }
-    }
 }
 
 object FetchCacheSerializer {

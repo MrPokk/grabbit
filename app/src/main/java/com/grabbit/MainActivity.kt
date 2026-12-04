@@ -17,11 +17,11 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import com.grabbit.core.Languages
 import com.grabbit.core.Links
 import com.grabbit.data.settings.SettingsRepository
 import com.grabbit.ui.AppRoot
 import com.grabbit.ui.AppViewModel
+import com.grabbit.ui.applyLanguage
 import com.grabbit.ui.theme.GrabbitTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,7 +42,7 @@ class MainActivity : AppCompatActivity() {
         // Applying an empty locale list on every cold start makes AppCompat recreate the Activity.
         // Only a stored explicit language needs applying here; switching to "system default" is handled in settings.
         lifecycleScope.launch {
-            settingsRepository.current().language?.let(Languages::apply)
+            settingsRepository.current().language?.let(::applyLanguage)
         }
         if (savedInstanceState == null) handleIntent(intent)
 

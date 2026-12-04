@@ -4,8 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class FilenameTemplateTest {
-    // ---- outputTemplate (shared with yt-dlp RequestFactory) ----
-
     @Test
     fun appendsExtOnce() {
         assertEquals("%(title)s.%(ext)s", FilenameTemplate.outputTemplate("%(title)s"))
@@ -37,8 +35,6 @@ class FilenameTemplateTest {
         assertEquals("04 - %(title)s.%(ext)s", FilenameTemplate.outputTemplate("%(title)s", playlistIndex = 4))
         assertEquals("04 - x.%(ext)s", FilenameTemplate.outputTemplate("%(title)s", playlistIndex = 4, fileName = "x"))
     }
-
-    // ---- expand (engine-side expansion, shared semantics) ----
 
     @Test
     fun expandsKnownFieldsAndExt() {

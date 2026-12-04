@@ -37,7 +37,7 @@ Rules for Kotlin in this repository, enforced by ktlint, detekt and Android lint
 ## Imports and comments
 
 - **No wildcard or unused imports.** Sort imports, use trailing commas and keep lines within 120 characters where practical. Import a class and use its short name instead of an inline fully qualified name.
-- **No pointless comments.** Default is no comments. Add one only for a non-obvious why: a platform quirk, a workaround, a hidden invariant, a complex regex or a suppression reason. No comments restating code, redundant KDoc, banners, commented-out code, author notes or TODO/FIXME without a concrete reason. Remove such comments when touching a file.
+- **No pointless comments.** Default is no comments. Add one only in exceptional cases, when the logic is extremely non-obvious and has very strong gotchas with real risk of breaking it: a platform quirk, a workaround, a hidden invariant, a complex regex or a suppression reason. Keep it short. No comments restating code, redundant KDoc, section banners or region markers, commented-out code, author notes or TODO/FIXME without a concrete reason. Remove such comments when touching a file.
 - **No blanket suppressions.** Use the narrowest `@Suppress` with a one-line reason, for style only. Never disable rules globally, lower severity or edit a baseline to pass. Never waive build errors, translation or plural errors, swallowed cancellation, `!!`, destructive migrations, secret logging, layer violations or hardcoded user text.
 - Report every waiver in the final message: rule, location, reason.
 
