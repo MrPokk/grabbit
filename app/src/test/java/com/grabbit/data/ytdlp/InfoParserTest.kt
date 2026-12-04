@@ -58,6 +58,25 @@ class InfoParserTest {
     }
 
     @Test
+    fun skipsPlaylistEntriesWithoutResolvableUrl() {
+        val json =
+            """
+            {
+              "_type": "playlist",
+              "title": "My playlist",
+              "entries": [
+                {"id": "a", "title": "First", "url": "https://example.com/a"},
+                {"id": "b", "title": "Second", "ie_key": "Generic"}
+              ]
+            }
+            """.trimIndent()
+
+        val media = InfoParser.parse(json, "https://example.com/playlist") as FetchedMedia.Collection
+        assertEquals(1, media.items.size)
+        assertEquals("https://example.com/a", media.items[0].url)
+    }
+
+    @Test
     fun skipsStoryboardFormats() {
         val json =
             """

@@ -12,7 +12,7 @@ One Room database, one entity, one DAO. It stores finished downloads, not the li
 
 ## Migrations
 
-- `fallbackToDestructiveMigration` is forbidden: download history is user data.
+- `fallbackToDestructiveMigration` is forbidden for `AppDatabase`: download history is user data.
 - `exportSchema = true` and KSP writes JSON to `app/schemas/` (`room.schemaLocation`). Commit the new schema file with the migration.
 - Every version bump adds an explicit `Migration` to `Migrations.ALL` in `data/db/Migrations.kt`. `ALL` is empty today because the schema is still at version 1.
 - Add a test when a migration changes stored columns, indices or types; a silent break here loses history.
@@ -20,7 +20,7 @@ One Room database, one entity, one DAO. It stores finished downloads, not the li
 
 ## Rules
 
-- History lives in `AppDatabase` (`grabbit.db`), provided through Hilt in `di/AppModule.kt`. The metadata fetch cache has its own `FetchCacheDatabase`; do not mix history rows into it or add unrelated tables there.
+- History lives in `AppDatabase` (`grabbit.db`), provided through Hilt in `di/AppModule.kt`. The metadata fetch cache has its own `FetchCacheDatabase`; do not mix history rows into it or add unrelated tables there. The fetch cache is disposable and opens with `fallbackToDestructiveMigration(true)`, so a schema bump clears it instead of failing; this exception never applies to `AppDatabase`.
 - `HistoryDao` is the only writer of history rows. `DownloadEngine` inserts after `MediaSaver` returns a saved URI, never before the file exists.
 - Deleting a history row does not touch the file. `HistoryViewModel.delete` removes the row; `deleteFromDevice` asks `SavedFileDeleter` first and deletes the row only after the file is gone. Keep the two actions separate and keep the failure message.
 - Queries return `Flow` for observation and `suspend` for one-shot reads. Do not block on `.first()` in a composable.

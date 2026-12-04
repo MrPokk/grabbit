@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.grabbit.R
 import com.grabbit.core.AppLog
 import com.grabbit.core.Defaults
+import com.grabbit.core.FileName
 import com.grabbit.core.Formatting
 import com.grabbit.core.MimeTypes
 import com.grabbit.core.suspendRunCatching
@@ -66,7 +67,7 @@ class ConvertViewModel
                 val picked =
                     withContext(Dispatchers.IO) {
                         suspendRunCatching {
-                            val name = displayName(uri) ?: "input.bin"
+                            val name = FileName.sanitize(displayName(uri) ?: "input.bin")
                             val dir = File(context.cacheDir, "convert").apply { mkdirs() }
                             val file = File(dir, name)
                             context.contentResolver.openInputStream(uri)?.use { input ->
@@ -126,7 +127,8 @@ class ConvertViewModel
 
             viewModelScope.launch {
                 val baseName = picked.name.substringBeforeLast('.', picked.name)
-                val output = File(picked.file.parentFile, "$baseName.${state.target.ext}")
+                val outDir = File(picked.file.parentFile, "out").apply { mkdirs() }
+                val output = File(outDir, "$baseName.${state.target.ext}")
                 output.delete()
                 val result =
                     ffmpeg.convert(
@@ -151,9 +153,9 @@ class ConvertViewModel
                                     customFolder = null,
                                 )
                             }
-                        output.delete()
                         saved.fold(
                             onSuccess = { file ->
+                                output.delete()
                                 _state.update {
                                     it.copy(
                                         running = false,
@@ -165,6 +167,7 @@ class ConvertViewModel
                             },
                             onFailure = { e ->
                                 AppLog.e(TAG, "could not save the converted file", e)
+                                output.delete()
                                 _state.update {
                                     it.copy(
                                         running = false,
@@ -177,6 +180,7 @@ class ConvertViewModel
                     },
                     onFailure = { e ->
                         AppLog.e(TAG, "conversion failed", e)
+                        output.delete()
                         _state.update {
                             it.copy(
                                 running = false,

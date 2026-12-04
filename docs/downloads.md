@@ -8,7 +8,8 @@
 
 - `enqueue` appends tasks, then signals the pump. The UI never starts a download directly.
 - `pump` starts queued tasks up to `concurrentDownloads`, clamped to `Limits.MIN_CONCURRENT_DOWNLOADS` and `Limits.MAX_CONCURRENT_DOWNLOADS`. It is synchronized and re-checks each task before starting it.
-- `pause` halts an active task and cancels its engine process. `resume` resets it to `QUEUED` with zero progress. `cancel` removes a finished task or halts an active one.
+- `pause` halts an active task, cancels its job and its engine process unless a save is in progress. `resume` resets it to `QUEUED` with zero progress. `cancel` removes a finished task or halts an active one.
+- A task paused or cancelled while `MediaSaver` is writing cannot abort the save safely: the save finishes, then its file is deleted instead of being inserted into history.
 - The queue is in memory only. A process death clears it, while finished downloads remain in Room history. Do not add queue persistence without agreeing on restore behavior first.
 
 ## Running a task

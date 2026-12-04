@@ -151,31 +151,41 @@ class SettingsViewModel
                             val name = displayName(uri) ?: Storage.COOKIES_FILE_NAME
                             val target = File(context.filesDir, "cookies/${Storage.COOKIES_FILE_NAME}")
                             target.parentFile?.mkdirs()
-                            context.contentResolver.openInputStream(uri)?.use { input ->
-                                target.outputStream().use { output -> input.copyTo(output) }
-                            } ?: error("cannot open the selected file")
+                            val temp = File(target.parentFile, "${target.name}.import").apply { delete() }
+                            var imported = false
+                            try {
+                                context.contentResolver.openInputStream(uri)?.use { input ->
+                                    temp.outputStream().use { output -> input.copyTo(output) }
+                                } ?: error("cannot open the selected file")
 
-                            val header =
-                                target.bufferedReader().use { reader ->
-                                    buildString {
-                                        repeat(Limits.COOKIE_HEADER_LINES) {
-                                            val line = reader.readLine() ?: return@repeat
-                                            appendLine(line)
+                                val header =
+                                    temp.bufferedReader().use { reader ->
+                                        buildString {
+                                            repeat(Limits.COOKIE_HEADER_LINES) {
+                                                val line = reader.readLine() ?: return@repeat
+                                                appendLine(line)
+                                            }
                                         }
                                     }
+                                val looksLikeCookies =
+                                    temp.length() > 0 &&
+                                        (
+                                            header.contains("Netscape", ignoreCase = true) ||
+                                                header.contains("HTTP Cookie File", ignoreCase = true) ||
+                                                header.contains("\t")
+                                        )
+                                if (!looksLikeCookies) error("not a Netscape cookies.txt file")
+
+                                // Replace the working file only after the new one validated.
+                                if (!temp.renameTo(target)) {
+                                    temp.copyTo(target, overwrite = true)
+                                    temp.delete()
                                 }
-                            val looksLikeCookies =
-                                target.length() > 0 &&
-                                    (
-                                        header.contains("Netscape", ignoreCase = true) ||
-                                            header.contains("HTTP Cookie File", ignoreCase = true) ||
-                                            header.contains("\t")
-                                    )
-                            if (!looksLikeCookies) {
-                                target.delete()
-                                error("not a Netscape cookies.txt file")
+                                imported = true
+                                name to target.absolutePath
+                            } finally {
+                                if (!imported) temp.delete()
                             }
-                            name to target.absolutePath
                         }.onFailure { e -> AppLog.e(TAG, "cookie import failed", e) }
                     }
 

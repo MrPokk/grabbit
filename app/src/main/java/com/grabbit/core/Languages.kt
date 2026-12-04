@@ -10,7 +10,12 @@ object Languages {
 
     val SUPPORTED: List<String> = BuildConfig.SUPPORTED_LANGUAGES.toList()
 
-    fun systemTag(): String? = Locale.getDefault().language.takeIf { it in SUPPORTED }
+    fun systemTag(): String? {
+        val locale = Locale.getDefault()
+        val tag = locale.toLanguageTag()
+        return SUPPORTED.firstOrNull { it.equals(tag, ignoreCase = true) }
+            ?: SUPPORTED.firstOrNull { it.substringBefore('-').equals(locale.language, ignoreCase = true) }
+    }
 
     fun tagOf(language: String?): String = language?.takeIf { it in SUPPORTED } ?: systemTag() ?: DEFAULT_LANGUAGE
 

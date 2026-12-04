@@ -259,9 +259,10 @@ class NewPipeEngine
             val items = mutableListOf<PlaylistItem>()
             var page = extractor.initialPage
             var truncated = false
+            var hasNext = true
             val parsedStartedAt = FetchTrace.startedAt()
 
-            while (true) {
+            while (hasNext) {
                 page.items.orEmpty().forEach { item ->
                     if (items.size >= cap) {
                         truncated = true
@@ -269,13 +270,14 @@ class NewPipeEngine
                         items.add(NewPipeMapper.toPlaylistItem(item, items.size + 1, url))
                     }
                 }
-                if (items.size >= cap) {
-                    truncated = truncated || page.hasNextPage()
-                    break
+                hasNext = items.size < cap && page.hasNextPage()
+                if (hasNext) {
+                    throwIfFetchCancelled(processId)
+                    page = extractor.getPage(page.nextPage)
                 }
-                if (!page.hasNextPage()) break
-                throwIfFetchCancelled(processId)
-                page = extractor.getPage(page.nextPage)
+            }
+            if (items.size >= cap) {
+                truncated = truncated || page.hasNextPage()
             }
 
             trace?.record(FetchStage.JSON_PARSE, FetchTrace.sinceMs(parsedStartedAt))
@@ -417,7 +419,23 @@ class NewPipeEngine
                 onProgress(FULL_PROGRESS_PERCENT, 0L, "done")
                 output
             } else {
-                moveIntoPlace(videoFile, output)
+                val sourceContainer = video.container?.lowercase()
+                if (sourceContainer != null && sourceContainer != ext) {
+                    val remuxed = File(workDir, "remuxed.$ext")
+                    onProgress(MERGE_PROGRESS_PERCENT, 0L, "remuxing")
+                    ffmpeg
+                        .convert(
+                            input = videoFile,
+                            output = remuxed,
+                            target = ConvertFormat.fromExt(ext) ?: ConvertFormat.MP4,
+                            key = taskId,
+                        ).exceptionOrNull()
+                        ?.let { e -> throw NewPipeDownloadException("ffmpeg remux failed: ${e.message}", e) }
+                    videoFile.delete()
+                    moveIntoPlace(remuxed, output)
+                } else {
+                    moveIntoPlace(videoFile, output)
+                }
                 onProgress(FULL_PROGRESS_PERCENT, 0L, "done")
                 output
             }

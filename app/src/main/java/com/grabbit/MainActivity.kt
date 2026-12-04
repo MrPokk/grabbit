@@ -44,7 +44,7 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             settingsRepository.current().language?.let(Languages::apply)
         }
-        handleIntent(intent)
+        if (savedInstanceState == null) handleIntent(intent)
 
         setContent {
             val appViewModel: AppViewModel = hiltViewModel()

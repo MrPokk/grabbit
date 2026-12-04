@@ -73,11 +73,12 @@ object InfoParser {
                 while (index in seen) index++
                 seen.add(index)
                 nextIndex = maxOf(nextIndex, index + 1)
+                val url = entryUrl(obj, id) ?: return@mapNotNull null
                 PlaylistItem(
                     index = index,
                     id = id,
                     title = obj.string("title") ?: id,
-                    url = entryUrl(obj, sourceUrl, id),
+                    url = url,
                     durationSeconds = obj.seconds("duration"),
                     thumbnail = thumbnail(obj),
                 )
@@ -126,16 +127,15 @@ object InfoParser {
 
     private fun entryUrl(
         entry: JsonObject,
-        sourceUrl: String,
         id: String,
-    ): String {
+    ): String? {
         entry.string("webpage_url")?.takeIf { it.startsWith("http") }?.let { return it }
         entry.string("url")?.takeIf { it.startsWith("http") }?.let { return it }
         val ieKey = entry.string("ie_key") ?: entry.string("extractor_key") ?: ""
         return if (ieKey.contains("Youtube", ignoreCase = true)) {
             "https://www.youtube.com/watch?v=$id"
         } else {
-            sourceUrl
+            null
         }
     }
 

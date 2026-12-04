@@ -106,7 +106,10 @@ abstract class FetchCacheDatabase : RoomDatabase() {
                             context.applicationContext,
                             FetchCacheDatabase::class.java,
                             "fetch_cache.db",
-                        ).build()
+                        )
+                        // Cache rows are disposable: drop old tables instead of failing to open after a schema bump.
+                        .fallbackToDestructiveMigration(true)
+                        .build()
                 instance = created
                 created
             }

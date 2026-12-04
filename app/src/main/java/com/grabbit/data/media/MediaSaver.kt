@@ -19,6 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
+import java.io.OutputStream
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -99,16 +100,17 @@ class MediaSaver
                     put(MediaStore.MediaColumns.IS_PENDING, 1)
                 }
             val uri = insertEntry(resolver, collection, values)
-            try {
-                writeEntry(resolver, uri, source)
-            } catch (e: IOException) {
-                deleteQuietly(resolver, uri)
-                throw e
-            } catch (e: SecurityException) {
-                deleteQuietly(resolver, uri)
-                throw e
-            }
-            return SavedFile(uri, displayName, mimeType, source.length())
+            val written =
+                try {
+                    writeEntry(resolver, uri, source)
+                } catch (e: IOException) {
+                    deleteQuietly(resolver, uri)
+                    throw e
+                } catch (e: SecurityException) {
+                    deleteQuietly(resolver, uri)
+                    throw e
+                }
+            return SavedFile(uri, displayName, mimeType, written)
         }
 
         private fun insertEntry(
@@ -123,13 +125,19 @@ class MediaSaver
             resolver: ContentResolver,
             uri: Uri,
             source: File,
-        ) {
-            resolver.openOutputStream(uri)?.use { output ->
-                source.inputStream().use { input -> input.copyTo(output, Storage.COPY_BUFFER_BYTES) }
-            } ?: throw IOException("Could not open the MediaStore stream")
+        ): Long {
+            val written =
+                resolver.openOutputStream(uri)?.use { output -> copy(source, output) }
+                    ?: throw IOException("Could not open the MediaStore stream")
             val done = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
             resolver.update(uri, done, null, null)
+            return written
         }
+
+        private fun copy(
+            source: File,
+            output: OutputStream,
+        ): Long = source.inputStream().use { input -> input.copyTo(output, Storage.COPY_BUFFER_BYTES) }
 
         private fun deleteQuietly(
             resolver: ContentResolver,
@@ -192,10 +200,22 @@ class MediaSaver
             displayName: String,
         ): SavedFile? {
             val file = tree.createFile(mimeType, displayName) ?: return null
-            context.contentResolver.openOutputStream(file.uri)?.use { output ->
-                source.inputStream().use { input -> input.copyTo(output, Storage.COPY_BUFFER_BYTES) }
-            } ?: return null
-            return SavedFile(file.uri, file.name ?: displayName, mimeType, source.length())
+            val output = context.contentResolver.openOutputStream(file.uri)
+            if (output == null) {
+                file.delete()
+                return null
+            }
+            val written =
+                try {
+                    output.use { copy(source, it) }
+                } catch (e: IOException) {
+                    file.delete()
+                    throw e
+                } catch (e: SecurityException) {
+                    file.delete()
+                    throw e
+                }
+            return SavedFile(file.uri, file.name ?: displayName, mimeType, written)
         }
 
         private fun collectionFor(mediaType: MediaType): Uri =

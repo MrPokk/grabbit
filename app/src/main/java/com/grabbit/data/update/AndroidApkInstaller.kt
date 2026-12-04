@@ -12,6 +12,7 @@ import android.provider.Settings
 import androidx.core.content.FileProvider
 import com.grabbit.core.AppLog
 import com.grabbit.core.AppUpdate
+import com.grabbit.core.Storage
 import com.grabbit.core.suspendRunCatching
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -96,9 +97,21 @@ class AndroidApkInstaller(
         val checksumsAssetNonNull = checksumsAsset ?: error("missing ${AppUpdate.SHA256SUMS_ASSET_NAME}")
         val sums = download(checksumsAssetNonNull.downloadUrl, checksumsAssetNonNull.name).readText()
         val expected = parseSha256Sums(sums)[apkName] ?: error("no checksum for $apkName")
-        val actual = sha256Hex(apk.readBytes())
+        val actual = sha256Hex(apk)
         if (!actual.equals(expected, ignoreCase = true)) error("SHA-256 mismatch for $apkName")
     }
+
+    private fun sha256Hex(file: File): String =
+        file.inputStream().use { input ->
+            val digest = MessageDigest.getInstance("SHA-256")
+            val buffer = ByteArray(Storage.COPY_BUFFER_BYTES)
+            var read = input.read(buffer)
+            while (read >= 0) {
+                digest.update(buffer, 0, read)
+                read = input.read(buffer)
+            }
+            digest.digest().joinToString("") { "%02x".format(it) }
+        }
 
     /** Rejects an APK whose signing certificate differs from the installed app. */
     private fun verifySignatureMatchesInstalled(apk: File) {

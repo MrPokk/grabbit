@@ -23,7 +23,8 @@ Rules for Kotlin in this repository, enforced by ktlint, detekt and Android lint
 - **No layer violations.** `core` must not depend on `ui` or `data`. Dependencies go `ui → data, core` and `data → core`. Feature logic in `data` must not import Compose or Android UI types.
 - **No engine leaks.** Only `data/newpipe/` imports `org.schabi.newpipe`. Callers use `ExtractionEngine`, `EngineRouter` and engine-neutral models. Both engines keep `InfoException`, `DownloadException` and `DownloadCancelledException` semantics.
 - **No forwarding-only aliases or copy-paste.** Extract a helper when the same three lines recur for a third time. Do not add a wrapper that only renames a call.
-- **No destructive migrations.** Never use `fallbackToDestructiveMigration`: download history is user data. Room keeps `exportSchema`, schemas are committed under `app/schemas/`, and every schema change adds an explicit `Migration` in `data/db/Migrations.kt`.
+- **No `while (true)` loops.** Put the exit condition in the loop header so a reader can see why the loop ends; do not hide termination behind an unconditional `break`.
+- **No destructive migrations for user data.** Download history in `AppDatabase` is user data: never use `fallbackToDestructiveMigration` there. Room keeps `exportSchema`, schemas are committed under `app/schemas/`, and every schema change adds an explicit `Migration` in `data/db/Migrations.kt`. The disposable `FetchCacheDatabase` is the only database allowed to drop its tables on a version bump.
 - **No new Gradle module** without a written reason and an agreed change. The app is a single `:app` module on purpose.
 
 ## Resources

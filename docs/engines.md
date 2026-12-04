@@ -35,6 +35,7 @@ Two extraction backends sit behind one contract. [`ExtractionEngine`](../app/src
 
 - Fetch reduces a radio or mix URL to its single video when the mix is not requested, and keeps the playlist otherwise.
 - Download re-extracts stream URLs, plans byte ranges with `ChunkPlanner`, fetches them in parallel with `OkHttpDownloader`, then merges or converts with `FfmpegRunner`.
+- A combined stream keeps its own container. When it does not match the requested output container, the file is remuxed with FFmpeg before it is named; never just rename a stream into a different extension.
 - `StreamSelection` mirrors yt-dlp's `bv*+ba/b`: prefer a video-only stream plus a separate best audio track, cap the height, prefer the requested container, then the highest resolution, fps and bitrate.
 - Progress constants at the top of `NewPipeEngine` scale video, audio, merge and conversion steps into one 0 to 1 value. Keep the bar monotonic when changing them.
 - Cache entries use the `newpipe|` prefix so they never collide with yt-dlp entries for the same URL.

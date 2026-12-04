@@ -17,6 +17,7 @@ import com.grabbit.data.convert.FfmpegRunner
 import com.grabbit.data.db.HistoryEntity
 import com.grabbit.data.extract.EngineRouter
 import com.grabbit.data.media.MediaSaver
+import com.grabbit.data.media.SavedFileDeleter
 import com.grabbit.data.settings.SettingsRepository
 import com.grabbit.data.ytdlp.DownloadCancelledException
 import com.grabbit.data.ytdlp.DownloadException
@@ -27,6 +28,7 @@ import com.grabbit.data.ytdlp.YtDlpEngine
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -62,6 +64,7 @@ class DownloadEngine
         private val engine: EngineRouter,
         private val settings: SettingsRepository,
         private val saver: MediaSaver,
+        private val deleter: SavedFileDeleter,
         private val ffmpeg: FfmpegRunner,
         private val stores: DownloadStores,
     ) {
@@ -74,13 +77,19 @@ class DownloadEngine
         val tasks: StateFlow<List<DownloadTask>> = _tasks.asStateFlow()
 
         private val jobs = ConcurrentHashMap<String, Job>()
+        private val saving = ConcurrentHashMap.newKeySet<String>()
         private val lastProgressAt = ConcurrentHashMap<String, Long>()
         private val pumpSignal = Channel<Unit>(Channel.CONFLATED)
 
         @Volatile private var concurrentLimit = Defaults.CONCURRENT_DOWNLOADS
 
         init {
-            scope.launch { settings.settings.collect { concurrentLimit = it.concurrentDownloads } }
+            scope.launch {
+                settings.settings.collect {
+                    concurrentLimit = it.concurrentDownloads
+                    pumpSignal.trySend(Unit)
+                }
+            }
             scope.launch { pumpSignal.consumeAsFlow().collect { safePump() } }
             pumpSignal.trySend(Unit)
         }
@@ -129,6 +138,7 @@ class DownloadEngine
             id: String,
             status: TaskStatus,
         ) {
+            val wasSaving = id in saving
             update(id) { it.idle().copy(status = status) }
             try {
                 engine.cancelDownload(id)
@@ -136,6 +146,8 @@ class DownloadEngine
                 AppLog.e(TAG, "could not destroy the download process", e)
             }
             ffmpeg.cancel(id)
+            // A save cannot be interrupted safely; let it finish and clean up in runTask.
+            if (!wasSaving) jobs.remove(id)?.cancel()
         }
 
         private fun safePump() {
@@ -155,14 +167,16 @@ class DownloadEngine
             AppLog.d(TAG) { "pump: limit=$limit active=$active queued=${queued.size}" }
             queued
                 .filter { find(it.id)?.status == TaskStatus.QUEUED }
-                .take(limit - active)
+                .take((limit - active).coerceAtLeast(0))
                 .forEach { start(it.id) }
         }
 
         private fun start(id: String) {
+            // A paused task may still be finishing an uninterruptible save; do not overlap two jobs.
+            if (jobs[id]?.isActive == true) return
             update(id) { it.copy(status = TaskStatus.PREPARING, progress = 0f, error = null) }
-            jobs[id] =
-                scope.launch {
+            val job =
+                scope.launch(start = CoroutineStart.LAZY) {
                     try {
                         runTask(id)
                     } catch (e: CancellationException) {
@@ -176,11 +190,14 @@ class DownloadEngine
                     ) {
                         if (e.isExpected()) onFailure(id, e) else throw e
                     } finally {
-                        jobs.remove(id)
+                        // Only remove this job; a pause/resume can register a new one for the same id.
+                        coroutineContext[Job]?.let { jobs.remove(id, it) }
                         lastProgressAt.remove(id)
                         pumpSignal.trySend(Unit)
                     }
                 }
+            jobs[id] = job
+            job.start()
         }
 
         private fun Exception.isExpected() =
@@ -204,40 +221,65 @@ class DownloadEngine
 
         private suspend fun runTask(id: String) {
             val task = find(id) ?: return
+            if (task.status != TaskStatus.PREPARING) return
             val options = task.options
             val workDir = File(context.cacheDir, "downloads/$id").apply { mkdirs() }
             val marker = File(workDir, "output.path").apply { delete() }
 
             try {
                 val spec = buildSpec(task, workDir, marker)
+                if (find(id)?.status != TaskStatus.PREPARING) return
 
                 update(id) { it.copy(status = TaskStatus.DOWNLOADING) }
                 val output = downloadWithInfoRetry(id, spec)
+                if (find(id)?.status != TaskStatus.DOWNLOADING) {
+                    output.delete()
+                    return
+                }
 
                 update(id) { it.idle().copy(status = TaskStatus.SAVING, progress = 1f) }
-                val saved =
-                    saver.save(
-                        source = output,
-                        mediaType = options.mediaType,
-                        mimeType = MimeTypes.forExt(output.extension),
-                        displayName =
-                            options.fileName
-                                ?.takeIf { it.isNotBlank() }
-                                ?.let { "$it.${output.extension}" }
-                                ?: output.name,
-                        customFolder = spec.saveFolderUri?.toUri(),
-                    )
-                output.delete()
+                saving.add(id)
+                try {
+                    val saved =
+                        saver.save(
+                            source = output,
+                            mediaType = options.mediaType,
+                            mimeType = MimeTypes.forExt(output.extension),
+                            displayName =
+                                options.fileName
+                                    ?.takeIf { it.isNotBlank() }
+                                    ?.let { "$it.${output.extension}" }
+                                    ?: output.name,
+                            customFolder = spec.saveFolderUri?.toUri(),
+                        )
+                    output.delete()
+                    if (find(id)?.status != TaskStatus.SAVING) {
+                        deleter.delete(saved.uri.toString())
+                        return
+                    }
 
-                historyDao.insert(task.toHistory(saved))
-                update(id) {
-                    it.idle().copy(
-                        status = TaskStatus.COMPLETED,
-                        progress = 1f,
-                        savedUri = saved.uri.toString(),
-                        fileName = saved.displayName,
-                        sizeBytes = saved.sizeBytes,
-                    )
+                    historyDao.insert(task.toHistory(saved))
+                    var completed = false
+                    update(id) {
+                        if (it.status != TaskStatus.SAVING) {
+                            it
+                        } else {
+                            completed = true
+                            it.idle().copy(
+                                status = TaskStatus.COMPLETED,
+                                progress = 1f,
+                                savedUri = saved.uri.toString(),
+                                fileName = saved.displayName,
+                                sizeBytes = saved.sizeBytes,
+                            )
+                        }
+                    }
+                    if (!completed) {
+                        historyDao.deleteByUri(saved.uri.toString())
+                        deleter.delete(saved.uri.toString())
+                    }
+                } finally {
+                    saving.remove(id)
                 }
             } finally {
                 if (find(id)?.status != TaskStatus.PAUSED) workDir.deleteRecursively()
@@ -302,6 +344,8 @@ class DownloadEngine
                 engine.download(spec, progress)
             } catch (e: DownloadException) {
                 if (retried) throw e
+                // Paused or cancelled tasks must not silently retry in the background.
+                if (find(id)?.status != TaskStatus.DOWNLOADING) throw e
                 val refreshed = refreshedSpecAfterFailure(spec, e)
                 if (refreshed == null && !ErrorSignals.isTransientDownloadFailure(e.error.technical)) throw e
                 AppLog.d(TAG) { "transient download failure, retrying once: ${spec.url}" }
@@ -347,12 +391,15 @@ class DownloadEngine
             lastProgressAt[id] = now
             val speed = SPEED_REGEX.find(line)?.value
             update(id) {
-                it.copy(
-                    status = TaskStatus.DOWNLOADING,
-                    progress = fraction ?: it.progress,
-                    speed = speed ?: it.speed,
-                    etaSeconds = etaSeconds.takeIf { eta -> eta > 0 } ?: it.etaSeconds,
-                )
+                if (it.status != TaskStatus.DOWNLOADING) {
+                    it
+                } else {
+                    it.copy(
+                        progress = fraction ?: it.progress,
+                        speed = speed ?: it.speed,
+                        etaSeconds = etaSeconds.takeIf { eta -> eta > 0 } ?: it.etaSeconds,
+                    )
+                }
             }
         }
     }

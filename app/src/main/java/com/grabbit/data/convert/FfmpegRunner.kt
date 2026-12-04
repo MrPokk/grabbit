@@ -79,12 +79,8 @@ class FfmpegRunner
                 val copy = execute(buildArgs(input, output, listOf("-c", "copy")), key, durationMs, onProgress)
                 if (copy.isSuccess) return@withContext copy
                 output.delete()
-                val encodeArgs =
-                    buildArgs(
-                        input,
-                        output,
-                        audioCodecArgs(ConvertFormat.M4A, bitrate) + videoCodecArgs(target),
-                    )
+                // Re-encode both streams; audioCodecArgs starts with -vn and would drop the video.
+                val encodeArgs = buildArgs(input, output, videoCodecArgs(target))
                 execute(encodeArgs, key, durationMs, onProgress)
             }
 
