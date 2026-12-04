@@ -8,6 +8,7 @@ import com.grabbit.core.Timing
 import com.grabbit.core.stateInUi
 import com.grabbit.data.db.HistoryDao
 import com.grabbit.data.db.HistoryEntity
+import com.grabbit.data.db.escapeLike
 import com.grabbit.data.download.DownloadOptions
 import com.grabbit.data.download.DownloadRepository
 import com.grabbit.data.download.DownloadRequest
@@ -47,7 +48,7 @@ class HistoryViewModel
         val items: StateFlow<List<HistoryEntity>> =
             _query
                 .debounce(Timing.SEARCH_DEBOUNCE.inWholeMilliseconds)
-                .flatMapLatest { value -> dao.observe(value.trim()) }
+                .flatMapLatest { value -> dao.observe(escapeLike(value.trim())) }
                 .stateInUi(viewModelScope, emptyList())
 
         fun setQuery(value: String) {

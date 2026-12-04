@@ -12,7 +12,10 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.grabbit.core.AppLog
 import com.grabbit.core.Cache
+import com.grabbit.data.db.Migrations
 import kotlinx.serialization.json.Json
+
+private const val TAG = "FetchCacheSerializer"
 
 class FetchMemoryCache(
     private val maxSize: Int = Cache.FETCH_MEMORY_ENTRIES,
@@ -91,7 +94,7 @@ interface FetchCacheDao {
     suspend fun clear()
 }
 
-@Database(entities = [FetchCacheEntity::class], version = 1, exportSchema = false)
+@Database(entities = [FetchCacheEntity::class], version = 1, exportSchema = true)
 abstract class FetchCacheDatabase : RoomDatabase() {
     abstract fun fetchCacheDao(): FetchCacheDao
 
@@ -106,9 +109,7 @@ abstract class FetchCacheDatabase : RoomDatabase() {
                             context.applicationContext,
                             FetchCacheDatabase::class.java,
                             "fetch_cache.db",
-                        )
-                        // Cache rows are disposable: drop old tables instead of failing to open after a schema bump.
-                        .fallbackToDestructiveMigration(true)
+                        ).apply { Migrations.CACHE.forEach { migration -> addMigrations(migration) } }
                         .build()
                 instance = created
                 created
@@ -129,7 +130,7 @@ object FetchCacheSerializer {
         try {
             json.decodeFromString<FetchedMedia>(jsonString)
         } catch (e: Exception) {
-            AppLog.e("FetchCacheSerializer", "Failed to deserialize fetch cache", e)
+            AppLog.e(TAG, "Failed to deserialize fetch cache", e)
             null
         }
 }

@@ -34,9 +34,9 @@ interface HistoryDao {
     @Query(
         """
         SELECT * FROM history
-        WHERE title LIKE '%' || :query || '%'
-           OR uploader LIKE '%' || :query || '%'
-           OR fileName LIKE '%' || :query || '%'
+        WHERE title LIKE '%' || :query || '%' ESCAPE '\'
+           OR uploader LIKE '%' || :query || '%' ESCAPE '\'
+           OR fileName LIKE '%' || :query || '%' ESCAPE '\'
         ORDER BY createdAt DESC
         """,
     )
@@ -60,6 +60,16 @@ interface HistoryDao {
     @Query("DELETE FROM history")
     suspend fun clear()
 }
+
+/**
+ * Escapes SQL LIKE wildcards so user input matches literally.
+ * The query must pair it with `ESCAPE '\'`.
+ */
+internal fun escapeLike(query: String): String =
+    query
+        .replace("\\", "\\\\")
+        .replace("%", "\\%")
+        .replace("_", "\\_")
 
 // Schema changes require an explicit Room Migration; never destructive.
 @Database(entities = [HistoryEntity::class], version = 1, exportSchema = true)
