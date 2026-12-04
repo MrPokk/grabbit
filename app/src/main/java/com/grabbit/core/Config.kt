@@ -47,7 +47,7 @@ object Defaults {
     const val VIDEO_HEIGHT_480 = 480
     const val VIDEO_CONTAINER = "mp4"
     const val AUDIO_FORMAT = "mp3"
-    const val CONCURRENT_DOWNLOADS = 2
+    const val CONCURRENT_DOWNLOADS = 3
 }
 
 object Limits {
