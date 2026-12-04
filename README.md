@@ -14,7 +14,7 @@ Open source, MIT license — see [`LICENSE`](LICENSE).
 ./gradlew :app:assembleDebug
 ```
 
-Requires JDK 17+ and Android SDK (platform 36). APK lands in `app/build/outputs/apk/debug/`. Details in [`AGENTS.md`](AGENTS.md).
+Requires JDK 17+ and Android SDK (platform 36). APK lands in `app/build/outputs/apk/debug/`. Code map, checks and conventions are in [`docs/development.md`](docs/development.md); agent rules in [`AGENTS.md`](AGENTS.md).
 
 ## Limitations
 

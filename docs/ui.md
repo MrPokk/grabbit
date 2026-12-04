@@ -1,0 +1,50 @@
+# UI
+
+Compose Material 3, one activity, a flat navigation graph and a shared theme. Screens render state; they do not own logic.
+
+## Entry and navigation
+
+- `MainActivity` is the only activity. It applies a stored language, handles the incoming link, and sets `GrabbitTheme` around `AppRoot`.
+- `ui/Routes.kt` holds every route constant: `DOWNLOAD`, `QUEUE`, `HISTORY`, `SETTINGS`, `CONVERT`. Do not put route strings anywhere else.
+- `AppRoot` builds the `Scaffold` and `NavHost` with `Routes.DOWNLOAD` as the start destination. `AppBottomBar` shows only on `DOWNLOAD`, `HISTORY` and `SETTINGS`; `QUEUE` and `CONVERT` are pushed screens with their own back handling.
+- Top-level navigation goes through `navigateToTopLevel`, which pops to the start destination so saved state is not restored for the tab being left. Use it for every bottom-bar destination.
+- Navigation transitions use `Motion.NavSpec` and `Motion.NavSlideSpec`. Do not hand-write a duration in a screen.
+
+## Screens
+
+| Screen | Files |
+| --- | --- |
+| Download / home | `ui/home/HomeScreen.kt`, `HomeSections.kt`, `HomeCards.kt`, `HomeSearch.kt`, `FormatSheet.kt`, `PlatformSelector.kt`, `HomeActions.kt`, `HomeViewModel.kt` |
+| Queue | `ui/queue/QueueScreen.kt`, `QueueSections.kt`, `QueueViewModel.kt` |
+| History | `ui/history/HistoryScreen.kt`, `HistoryViewModel.kt` |
+| Settings | `ui/settings/SettingsScreen.kt`, `SettingsSections.kt`, `SettingsMoreSections.kt`, `SettingsWidgets.kt`, `AppUpdateCard.kt`, `AppUpdateViewModel.kt`, `SettingsViewModel.kt` |
+| Convert | `ui/convert/ConvertScreen.kt`, `ConvertSections.kt`, `ConvertViewModel.kt` |
+
+- One screen pairs `XxxScreen.kt` with `XxxViewModel.kt`. Split a screen over about 300 lines into same-package composables, not a new package.
+- ViewModels inject repositories through Hilt and expose `StateFlow` built with `stateInUi`. Screens collect with `collectAsStateWithLifecycle()`.
+- A composable takes state and lambdas. Do not call a repository, start a download or format a user string inside it.
+- `AppViewModel` owns app-wide settings and `QueueSummary`; the queue screen gets a shared `QueueViewModel` from `AppRoot`, so opening the floating overlay and the queue screen shows the same state.
+
+## Theme and dimensions
+
+- `GrabbitTheme(themeMode, dynamicColor)` resolves light or dark from `ThemeMode`, uses `dynamicLightColorScheme`/`dynamicDarkColorScheme` on Android 12+ when dynamic color is on, and falls back to `Color.kt` palettes.
+- Typography lives in `ui/theme/Type.kt`. Never set `fontSize` in a screen.
+- Spacing comes from `ui/theme/Dimens.kt`: `xxs` 4, `xs` 8, `sm` 12, `md` 16, `lg` 24, `xl` 32, plus named icon, panel and blob sizes. Component-only sizes may be private constants.
+- Shapes and colors come from `MaterialTheme`. No `Color(0x...)` outside `ui/theme/`.
+- `Motion.kt` holds easings, durations and `tween` specs, and reuses the shared values from `core/Timing` instead of redefining them. Add a new duration there, not inline.
+- The system bars and insets are handled once in `MainActivity`/`AppRoot`. Do not add a second status-bar or navigation-bar spacer in a screen.
+
+## Shared components
+
+Reuse before adding. `ui/components/` already has `Thumbnail`, `EmptyState`, `ErrorCard`, `SectionHeader` (all in `Components.kt`), `AppBottomBar`, `DownloadQueuePanel`, `QuickDownloadControls`, `DownloadFab`, `DownloadActions`, `DeleteConfirmationDialog`, `GooeyEdgeBlob`, `ListItemTransition`, `WordTruncatedText`, `FloatingDownloadOverlay` with `FloatingDownloadState`.
+
+- `FloatingDownloadOverlay` is shown from `AppRoot` only on the download and history routes while the queue is non-empty, and collapses when the queue empties or the route changes. Keep that rule in `AppRoot`, not in a screen.
+- `DownloadQueuePanel` is shared by the overlay and the queue screen. Change queue behavior there once.
+- Copying a 3-line layout is fine; copying a component with behavior is not. Extract it into `ui/components/`.
+
+## Rules
+
+- No hardcoded text, colors, sizes or durations. See [`code-style.md`](code-style.md) and [`strings.md`](strings.md).
+- Accessibility text is a string resource too, including content descriptions for icon-only buttons.
+- Preview functions are not used in this project; verify layout through a build and a manual check, not a preview.
+- Do not add a screen-specific theme, a second scaffold or a nested `NavHost`.
