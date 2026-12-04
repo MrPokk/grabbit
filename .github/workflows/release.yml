@@ -56,18 +56,41 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-
 
-      - name: Decode release keystore
+      - name: Prepare release keystore
+        id: keystore
         run: |
           set -euo pipefail
           : "${KEYSTORE_B64:?KEYSTORE_B64 secret is not set}"
           : "${KEYSTORE_PASSWORD:?KEYSTORE_PASSWORD secret is not set}"
           : "${KEY_ALIAS:?KEY_ALIAS secret is not set}"
           : "${KEY_PASSWORD:?KEY_PASSWORD secret is not set}"
-          echo "${KEYSTORE_B64}" | base64 -d > ./release-keystore.jks
-          echo "storeFile=release-keystore.jks" > local.properties
-          echo "storePassword=${KEYSTORE_PASSWORD}" >> local.properties
-          echo "keyAlias=${KEY_ALIAS}" >> local.properties
-          echo "keyPassword=${KEY_PASSWORD}" >> local.properties
+
+          keystore="${RUNNER_TEMP}/release.keystore"
+          umask 077
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$keystore"
+          if [ ! -s "$keystore" ]; then
+            echo "Decoded keystore is empty" >&2
+            exit 1
+          fi
+
+          validation="${RUNNER_TEMP}/signing-validation.p12"
+          rm -f "$validation"
+          if ! keytool -importkeystore \
+            -srckeystore "$keystore" \
+            -srcstorepass "$KEYSTORE_PASSWORD" \
+            -srcalias "$KEY_ALIAS" \
+            -srckeypass "$KEY_PASSWORD" \
+            -destkeystore "$validation" \
+            -deststoretype PKCS12 \
+            -deststorepass grabbit-ci-validation \
+            -destkeypass grabbit-ci-validation \
+            -noprompt; then
+            echo "::error::Unable to read the Android signing key. Verify KEYSTORE_PASSWORD, KEY_ALIAS, and KEY_PASSWORD."
+            exit 1
+          fi
+          rm -f "$validation"
+
+          echo "path=$keystore" >> "$GITHUB_OUTPUT"
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -75,6 +98,11 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
       - name: Assemble Release APK
+        env:
+          KEYSTORE_PATH: ${{ steps.keystore.outputs.path }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew :app:assembleRelease --console=plain
 
       - name: Rename APKs

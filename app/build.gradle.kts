@@ -5,19 +5,21 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.io.File
 import java.util.Properties
 
-private val localProps =
-    Properties().apply {
-        val file = rootProject.file("local.properties")
-        if (file.exists()) {
-            file.inputStream().use { load(it) }
-        }
-    }
-private val storeFile =
-    localProps["storeFile"]
-        ?.toString()
-private val storePassword = localProps["storePassword"]?.toString()
-private val keyAlias = localProps["keyAlias"]?.toString()
-private val keyPassword = localProps["keyPassword"]?.toString()
+// Release signing comes from the environment only: KEYSTORE_PATH, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD.
+// CI materializes the keystore in RUNNER_TEMP; nothing is read from local.properties and nothing is committed.
+private val releaseKeystorePath = System.getenv("KEYSTORE_PATH").orEmpty()
+private val releaseStorePassword = System.getenv("KEYSTORE_PASSWORD").orEmpty()
+private val releaseKeyAlias = System.getenv("KEY_ALIAS").orEmpty()
+private val releaseKeyPassword = System.getenv("KEY_PASSWORD").orEmpty()
+private val releaseKeystoreFile =
+    releaseKeystorePath
+        .takeIf { it.isNotBlank() }
+        ?.let { path -> File(path).takeIf { it.isAbsolute } ?: rootProject.file(path) }
+private val hasReleaseSigning =
+    releaseKeystoreFile != null &&
+        releaseStorePassword.isNotBlank() &&
+        releaseKeyAlias.isNotBlank() &&
+        releaseKeyPassword.isNotBlank()
 
 val i18nRoot = layout.projectDirectory.dir("src/main/i18n").asFile
 val defaultLanguage = "en"
@@ -120,6 +122,17 @@ android {
         }
     }
 
+    if (hasReleaseSigning) {
+        signingConfigs {
+            create("release") {
+                storeFile = releaseKeystoreFile
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -128,23 +141,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            val sf = storeFile
-            val sp = storePassword
-            val ka = keyAlias
-            val kp = keyPassword
-            if (sf != null && sp != null && ka != null && kp != null) {
-                // Keystore is in project root, not app module
-                val storeFilePath =
-                    File(rootProject.projectDir, sf)
-                        .absolutePath
-                signingConfig =
-                    signingConfigs.create("release") {
-                        storeFile = File(storeFilePath)
-                        storePassword = sp
-                        keyAlias = ka
-                        keyPassword = kp
-                    }
-            }
+            signingConfig = if (hasReleaseSigning) signingConfigs.getByName("release") else null
         }
         debug {
             applicationIdSuffix = ".debug"
