@@ -9,6 +9,7 @@ import com.grabbit.core.AppUpdate
 import com.grabbit.core.FetchTrace
 import com.grabbit.core.Timing
 import com.grabbit.core.suspendRunCatching
+import com.grabbit.data.newpipe.NewPipeEngine
 import com.grabbit.data.settings.SettingsRepository
 import com.grabbit.data.update.AppUpdateCheck
 import com.grabbit.data.update.AppUpdateInfo
@@ -32,6 +33,9 @@ class GrabbitApp : Application() {
     lateinit var ytDlp: YtDlpEngine
 
     @Inject
+    lateinit var newPipe: NewPipeEngine
+
+    @Inject
     lateinit var settings: SettingsRepository
 
     @Inject
@@ -49,6 +53,12 @@ class GrabbitApp : Application() {
             suspendRunCatching { ytDlp.ensureInitialized() }
                 .onFailure { e -> AppLog.e(TAG, "yt-dlp initialization failed", e) }
             AppLog.d(TAG) { "yt-dlp/ffmpeg warm-up finished in ${FetchTrace.sinceMs(startedAt)}ms" }
+        }
+        appScope.launch {
+            val startedAt = FetchTrace.startedAt()
+            suspendRunCatching { newPipe.ensureInitialized() }
+                .onFailure { e -> AppLog.e(TAG, "NewPipe initialization failed", e) }
+            AppLog.d(TAG) { "NewPipe warm-up finished in ${FetchTrace.sinceMs(startedAt)}ms" }
         }
         appScope.launch { autoUpdateIfDue() }
         appScope.launch { appUpdateCheckIfDue() }

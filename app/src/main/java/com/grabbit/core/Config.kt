@@ -90,6 +90,10 @@ object Cache {
 
     val FETCH_TTL: Duration = 5.minutes
 
+    const val SEARCH_MEMORY_ENTRIES = 32
+
+    val SEARCH_TTL: Duration = 10.minutes
+
     const val FETCH_EVICT_MULTIPLIER = 4
 
     val INFO_JSON_TTL: Duration = 1.hours

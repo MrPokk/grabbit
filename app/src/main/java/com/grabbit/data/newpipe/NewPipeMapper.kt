@@ -1,5 +1,8 @@
 package com.grabbit.data.newpipe
 
+import com.grabbit.core.Links
+import com.grabbit.core.MediaPlatform
+import com.grabbit.data.search.MediaSearchResult
 import com.grabbit.data.ytdlp.FormatInfo
 import com.grabbit.data.ytdlp.PlaylistItem
 import org.schabi.newpipe.extractor.Image
@@ -82,6 +85,19 @@ object NewPipeMapper {
             durationSeconds = safeLong { item.duration },
             thumbnail = bestThumbnail(item.thumbnails),
         )
+
+    fun toSearchResult(item: StreamInfoItem): MediaSearchResult? {
+        val url = item.url?.takeIf { it.isNotBlank() } ?: return null
+        return MediaSearchResult(
+            platform = MediaPlatform.YOUTUBE,
+            id = Links.youtubeVideoId(url) ?: url,
+            title = item.name?.takeIf { it.isNotBlank() } ?: url,
+            url = url,
+            thumbnail = bestThumbnail(item.thumbnails),
+            durationSeconds = safeLong { item.duration },
+            uploader = item.uploaderName?.takeIf { it.isNotBlank() },
+        )
+    }
 
     fun bestThumbnail(images: List<Image>?): String? {
         val urls = images.orEmpty().mapNotNull { it.url?.takeIf(String::isNotBlank) }

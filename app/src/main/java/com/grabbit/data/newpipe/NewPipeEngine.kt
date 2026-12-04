@@ -16,6 +16,7 @@ import com.grabbit.data.download.ConvertFormat
 import com.grabbit.data.download.MediaType
 import com.grabbit.data.extract.EngineKind
 import com.grabbit.data.extract.ExtractionEngine
+import com.grabbit.data.search.MediaSearchResult
 import com.grabbit.data.ytdlp.DownloadCancelledException
 import com.grabbit.data.ytdlp.DownloadException
 import com.grabbit.data.ytdlp.DownloadSpec
@@ -36,11 +37,13 @@ import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
 import org.schabi.newpipe.extractor.Extractor
 import org.schabi.newpipe.extractor.NewPipe
 import org.schabi.newpipe.extractor.ServiceList
 import org.schabi.newpipe.extractor.StreamingService
 import org.schabi.newpipe.extractor.stream.StreamExtractor
+import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
@@ -85,10 +88,10 @@ class NewPipeEngine
         private val memoryCache: FetchMemoryCache,
         private val cacheDao: FetchCacheDao,
         private val ffmpeg: FfmpegRunner,
+        private val client: OkHttpClient,
     ) : ExtractionEngine {
         override val kind: EngineKind = EngineKind.NEWPIPE
 
-        private val client = newPipeOkHttpClient()
         private val chunkedDownloader = ChunkedDownloader(client)
         private val initLock = Mutex()
 
@@ -106,6 +109,30 @@ class NewPipeEngine
                 initialized = true
             }
         }
+
+        // ---- Search ----
+
+        /** YouTube search through the InnerTube API: one request, no yt-dlp process. */
+        suspend fun searchYouTube(
+            query: String,
+            limit: Int,
+            trace: FetchTrace? = null,
+        ): List<MediaSearchResult> =
+            withContext(Dispatchers.IO) {
+                val initStartedAt = FetchTrace.startedAt()
+                ensureInitialized()
+                trace?.record(FetchStage.INIT, FetchTrace.sinceMs(initStartedAt))
+
+                val extractor = ServiceList.YouTube.getSearchExtractor(query)
+                runInterruptible(Dispatchers.IO) { extractor.fetchPage() }
+                extractor.initialPage.items
+                    .orEmpty()
+                    .asSequence()
+                    .filterIsInstance<StreamInfoItem>()
+                    .take(limit)
+                    .mapNotNull(NewPipeMapper::toSearchResult)
+                    .toList()
+            }
 
         // ---- Fetch ----
 
@@ -283,18 +310,14 @@ class NewPipeEngine
 
                 try {
                     throwIfDownloadCancelled(taskId)
-                    val extractor = service().getStreamExtractor(spec.url)
-                    fetchPage(extractor)
+                    val source = downloadSource(spec.url)
                     throwIfDownloadCancelled(taskId)
-
-                    val title = safeString { extractor.name }.orEmpty()
-                    val uploader = safeString { extractor.uploaderName }
 
                     val result =
                         if (spec.options.mediaType == MediaType.AUDIO) {
-                            downloadAudio(extractor, spec, workDir, title, uploader, taskId, onProgress)
+                            downloadAudio(source, spec, workDir, taskId, onProgress)
                         } else {
-                            downloadVideo(extractor, spec, workDir, title, uploader, taskId, onProgress)
+                            downloadVideo(source, spec, workDir, taskId, onProgress)
                         }
                     throwIfDownloadCancelled(taskId)
                     result
@@ -320,12 +343,34 @@ class NewPipeEngine
             ffmpeg.cancel(taskId)
         }
 
+        /** Cached fetch first (no network); a fresh extraction only when the cache is cold. */
+        private suspend fun downloadSource(url: String): DownloadSource {
+            val cached = cachedFetch("$NEWPIPE_CACHE_PREFIX${Links.normalize(url)}|false") as? FetchedMedia.Single
+            if (cached != null) {
+                val source = DownloadSource.from(cached)
+                if (source != null) {
+                    AppLog.d(TAG) { "download reuses cached metadata: $url" }
+                    return source
+                }
+            }
+
+            val extractor = service().getStreamExtractor(url)
+            fetchPage(extractor)
+            return DownloadSource(
+                title = safeString { extractor.name }.orEmpty(),
+                uploader = safeString { extractor.uploaderName },
+                thumbnailUrl = NewPipeMapper.bestThumbnail(safeList { extractor.thumbnails }),
+                videos =
+                    safeList { extractor.videoOnlyStreams }.map(NewPipeMapper::toVideoStreamInfo) +
+                        safeList { extractor.videoStreams }.map(NewPipeMapper::toVideoStreamInfo),
+                audios = safeList { extractor.audioStreams }.map(NewPipeMapper::toAudioStreamInfo),
+            )
+        }
+
         private suspend fun downloadVideo(
-            extractor: StreamExtractor,
+            source: DownloadSource,
             spec: DownloadSpec,
             workDir: File,
-            title: String,
-            uploader: String?,
             taskId: String,
             onProgress: (Float, Long, String) -> Unit,
         ): File {
@@ -335,24 +380,19 @@ class NewPipeEngine
                     .ifBlank { "mp4" }
             val maxHeight = spec.options.maxHeight
 
-            val videos =
-                safeList { extractor.videoOnlyStreams }.map(NewPipeMapper::toVideoStreamInfo) +
-                    safeList { extractor.videoStreams }.map(NewPipeMapper::toVideoStreamInfo)
-            val audios = safeList { extractor.audioStreams }.map(NewPipeMapper::toAudioStreamInfo)
-
             val video =
-                StreamSelection.pickVideo(videos, maxHeight, container)
+                StreamSelection.pickVideo(source.videos, maxHeight, container)
                     ?: throw NewPipeDownloadException("no usable video stream")
             val separateAudio =
                 if (StreamSelection.isCombined(video)) {
                     null
                 } else {
-                    StreamSelection.pickAudio(audios, container)
+                    StreamSelection.pickAudio(source.audios, container)
                         ?: throw NewPipeDownloadException("no usable audio stream")
                 }
 
             val ext = StreamSelection.outputExt(container)
-            val output = File(spec.workDir, outputFileName(spec, title, uploader, ext))
+            val output = File(spec.workDir, outputFileName(spec, source.title, source.uploader, ext))
 
             val videoFile = File(workDir, "video.${video.container ?: "mp4"}")
             downloadTracked(video.url, videoFile, taskId, onProgress, VIDEO_PROGRESS_SCALE, progressOffset = 0f)
@@ -384,33 +424,30 @@ class NewPipeEngine
         }
 
         private suspend fun downloadAudio(
-            extractor: StreamExtractor,
+            source: DownloadSource,
             spec: DownloadSpec,
             workDir: File,
-            title: String,
-            uploader: String?,
             taskId: String,
             onProgress: (Float, Long, String) -> Unit,
         ): File {
-            val audios = safeList { extractor.audioStreams }.map(NewPipeMapper::toAudioStreamInfo)
             val audio =
-                StreamSelection.pickAudio(audios, null)
-                    ?: StreamSelection.pickAudio(
-                        safeList { extractor.videoStreams }.map { v ->
-                            AudioStreamInfo(v.url.orEmpty(), null, null, 0, v.id.orEmpty())
-                        },
-                        null,
-                    )
+                StreamSelection.pickAudio(source.audios, null)
+                    ?: StreamSelection.pickAudio(source.combinedAsAudio(), null)
                     ?: throw NewPipeDownloadException("no usable audio stream")
 
             val target = ConvertFormat.fromExt(spec.options.audioFormat) ?: ConvertFormat.MP3
             val sourceFile = File(workDir, "audio-source.${audio.container ?: "m4a"}")
             downloadTracked(audio.url, sourceFile, taskId, onProgress, AUDIO_DOWNLOAD_SCALE, progressOffset = 0f)
 
-            val output = File(spec.workDir, outputFileName(spec, title, uploader, target.ext))
+            val output = File(spec.workDir, outputFileName(spec, source.title, source.uploader, target.ext))
 
             // Cover art: convert thumbnail to jpg first (like yt-dlp --convert-thumbnails jpg).
-            val coverJpg = if (spec.options.embedThumbnail) buildCoverJpg(extractor, workDir, taskId) else null
+            val coverJpg =
+                if (spec.options.embedThumbnail) {
+                    buildCoverJpg(source.thumbnailUrl, workDir, taskId)
+                } else {
+                    null
+                }
 
             onProgress(CONVERT_PROGRESS_PERCENT, 0L, "converting")
             ffmpeg
@@ -421,8 +458,8 @@ class NewPipeEngine
                         target = target,
                         bitrate = spec.options.audioBitrate,
                         coverJpg = coverJpg,
-                        metadataTitle = if (spec.options.embedMetadata) title else null,
-                        metadataArtist = if (spec.options.embedMetadata) uploader else null,
+                        metadataTitle = if (spec.options.embedMetadata) source.title else null,
+                        metadataArtist = if (spec.options.embedMetadata) source.uploader else null,
                         key = taskId,
                     ),
                 ).exceptionOrNull()
@@ -433,11 +470,11 @@ class NewPipeEngine
         }
 
         private suspend fun buildCoverJpg(
-            extractor: StreamExtractor,
+            thumbnailUrl: String?,
             workDir: File,
             taskId: String,
         ): File? {
-            val thumbnailUrl = NewPipeMapper.bestThumbnail(safeList { extractor.thumbnails }) ?: return null
+            if (thumbnailUrl.isNullOrBlank()) return null
             return suspendRunCatching {
                 val rawThumb = File(workDir, "thumb-source")
                 downloadFile(thumbnailUrl, rawThumb)

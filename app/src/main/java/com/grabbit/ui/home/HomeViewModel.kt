@@ -11,6 +11,7 @@ import com.grabbit.core.FetchStage
 import com.grabbit.core.FetchTrace
 import com.grabbit.core.Links
 import com.grabbit.core.MediaPlatform
+import com.grabbit.core.Timing
 import com.grabbit.core.stateInUi
 import com.grabbit.data.download.DownloadRepository
 import com.grabbit.data.extract.EngineRouter
@@ -32,6 +33,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -39,7 +41,7 @@ import javax.inject.Inject
 
 internal const val HOME_TAG = "HomeViewModel"
 
-private const val FETCH_DEBOUNCE_MS = 300L
+private const val FETCH_DEBOUNCE_MS = 150L
 
 @HiltViewModel
 @Suppress("LongParameterList")
@@ -78,6 +80,8 @@ class HomeViewModel
         private var fetchJob: Job? = null
         private var fetchProcessId: String? = null
         private var searchJob: Job? = null
+        private var liveSearchJob: Job? = null
+        private var lastSearchQuery: String = ""
         private var searchGeneration = 0
         private var previewJob: Job? = null
         private var previewUrl: String? = null
@@ -103,25 +107,33 @@ class HomeViewModel
             _state.update { it.copy(url = value, clipboardHint = false) }
 
             cancelActiveFetch()
-            schedulePreview(value)
-            scheduleAutoFetch(value)
+            val normalizeStartedAt = FetchTrace.startedAt()
+            val extracted = Links.extract(value)?.let(Links::normalize)
+            val normalizeMs = FetchTrace.sinceMs(normalizeStartedAt)
+            schedulePreview(extracted)
+            scheduleAutoFetch(extracted, normalizeMs)
+            scheduleLiveSearch(value)
         }
 
         fun pasteFromClipboard() {
             val link = clipboardLink()
             if (link != null) {
                 _state.update { it.copy(url = link, clipboardHint = true, error = null) }
-                schedulePreview(link)
-                scheduleAutoFetch(link)
+                val normalizeStartedAt = FetchTrace.startedAt()
+                val extracted = Links.extract(link)?.let(Links::normalize)
+                val normalizeMs = FetchTrace.sinceMs(normalizeStartedAt)
+                schedulePreview(extracted)
+                scheduleAutoFetch(extracted, normalizeMs)
+                scheduleLiveSearch(link)
             }
         }
 
         private var autoFetchJob: Job? = null
 
-        private fun scheduleAutoFetch(rawUrl: String) {
-            val normalizeStartedAt = FetchTrace.startedAt()
-            val extracted = Links.extract(rawUrl)?.let(Links::normalize)
-            val normalizeMs = FetchTrace.sinceMs(normalizeStartedAt)
+        private fun scheduleAutoFetch(
+            extracted: String?,
+            normalizeMs: Long,
+        ) {
             if (extracted == null || _state.value.selectedPlatform != null) {
                 trace = null
                 resetPreviewReports()
@@ -142,10 +154,27 @@ class HomeViewModel
                 }
         }
 
-        private fun schedulePreview(rawUrl: String) {
+        /** YouTube search is one cheap InnerTube request, so it runs as you type; other platforms wait for submit. */
+        private fun scheduleLiveSearch(raw: String) {
+            liveSearchJob?.cancel()
+            val platform = _state.value.selectedPlatform ?: return
+            if (platform != MediaPlatform.YOUTUBE) return
+            val query = raw.trim()
+            if (query.isEmpty() || query == lastSearchQuery || Links.looksLikeUrl(raw)) return
+            liveSearchJob =
+                viewModelScope.launch {
+                    delay(Timing.SEARCH_DEBOUNCE.inWholeMilliseconds)
+                    if (_state.value.selectedPlatform == platform && _state.value.url.trim() == query) {
+                        // Hand ownership to search(): it calls cancelWork(), which must not cancel this coroutine.
+                        liveSearchJob = null
+                        search()
+                    }
+                }
+        }
+
+        private fun schedulePreview(url: String?) {
             previewJob?.cancel()
             previewJob = null
-            val url = Links.extract(rawUrl)?.let(Links::normalize)
             if (url == null || _state.value.selectedPlatform != null) {
                 previewUrl = null
                 _state.update { it.copy(preview = null) }
@@ -190,6 +219,7 @@ class HomeViewModel
             cancelPreview()
             trace = null
             resetPreviewReports()
+            lastSearchQuery = ""
             val platform = _state.value.selectedPlatform
             _state.update {
                 UiState(
@@ -205,6 +235,7 @@ class HomeViewModel
             cancelPreview()
             trace = null
             resetPreviewReports()
+            lastSearchQuery = ""
             val current = _state.value.selectedPlatform
             _state.update {
                 if (current == platform) {
@@ -239,25 +270,27 @@ class HomeViewModel
             if (query.isEmpty()) return
             cancelWork()
             val generation = ++searchGeneration
+            lastSearchQuery = query
             _state.update {
                 it.copy(
                     searching = true,
                     searchError = null,
-                    searchResults = emptyList(),
                     error = null,
                     media = null,
                 )
             }
+            val searchTrace = FetchTrace("search:${platform.name}:$query")
             searchJob =
                 viewModelScope.launch {
                     try {
-                        val results = searchProvider.search(platform, query)
-                        if (searchGeneration != generation) return@launch
-                        _state.update {
-                            if (it.selectedPlatform == platform && it.url.trim() == query) {
-                                it.copy(searchResults = results)
-                            } else {
-                                it
+                        searchProvider.search(platform, query, trace = searchTrace).collect { results ->
+                            if (searchGeneration != generation) return@collect
+                            _state.update { state ->
+                                if (state.selectedPlatform == platform && state.url.trim() == query) {
+                                    state.copy(searchResults = results, searching = false)
+                                } else {
+                                    state
+                                }
                             }
                         }
                     } catch (e: CancellationException) {
@@ -265,11 +298,12 @@ class HomeViewModel
                     } catch (e: SearchException) {
                         AppLog.e(HOME_TAG, "search failed", e)
                         if (searchGeneration == generation) {
-                            _state.update { it.copy(searchError = e.error) }
+                            _state.update { it.copy(searchError = e.error, searchResults = emptyList()) }
                         }
                     } finally {
                         if (searchGeneration == generation) {
                             _state.update { it.copy(searching = false) }
+                            searchTrace.logSummary()
                         }
                     }
                 }
@@ -277,7 +311,7 @@ class HomeViewModel
 
         fun fetch() {
             cancelWork()
-            val url = Links.extract(currentUrl())
+            val url = Links.extract(Links.normalize(_state.value.url))
             if (url == null) {
                 _state.update { it.copy(error = AppError(R.string.error_invalid_url), loading = false) }
                 return
@@ -384,6 +418,8 @@ class HomeViewModel
         private fun cancelWork() {
             autoFetchJob?.cancel()
             autoFetchJob = null
+            liveSearchJob?.cancel()
+            liveSearchJob = null
             cancelActiveFetch()
             searchJob?.cancel()
             searchJob = null
@@ -397,8 +433,6 @@ class HomeViewModel
             previewUrl = null
             _state.update { it.copy(preview = null) }
         }
-
-        private fun currentUrl(): String = Links.normalize(_state.value.url)
 
         private fun readClipboard() {
             val link = clipboardLink() ?: return

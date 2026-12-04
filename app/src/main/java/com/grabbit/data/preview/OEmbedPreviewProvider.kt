@@ -12,16 +12,15 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
+import okhttp3.OkHttpClient
+import okhttp3.Request
 import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
 import java.net.URLEncoder
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 
 private const val TAG = "OEmbed"
-private const val HTTP_OK = 200
-private const val HTTP_MAX_SUCCESS = 299
 private const val NANOS_PER_MILLI = 1_000_000.0
 
 data class LinkPreview(
@@ -47,7 +46,16 @@ object OEmbedEndpoints {
 @Singleton
 class OEmbedPreviewProvider
     @Inject
-    constructor() {
+    constructor(
+        baseClient: OkHttpClient,
+    ) {
+        // Same connection pool as the rest of the app; only the deadline is tighter.
+        private val client =
+            baseClient
+                .newBuilder()
+                .callTimeout(Timing.OEMBED_TIMEOUT_MS.toLong(), TimeUnit.MILLISECONDS)
+                .build()
+
         private val json =
             Json {
                 ignoreUnknownKeys = true
@@ -84,22 +92,16 @@ class OEmbedPreviewProvider
         }
 
         private fun request(endpoint: String): String? {
-            val connection = URL(endpoint).openConnection()
-            check(connection is HttpURLConnection) { "Unexpected connection type: ${connection::class.simpleName}" }
-            connection.apply {
-                connectTimeout = Timing.OEMBED_TIMEOUT_MS
-                readTimeout = Timing.OEMBED_TIMEOUT_MS
-                requestMethod = "GET"
-                instanceFollowRedirects = true
-                setRequestProperty("User-Agent", Net.USER_AGENT)
-                setRequestProperty("Accept", "application/json")
-            }
-            return try {
-                val code = connection.responseCode
-                if (code !in HTTP_OK..HTTP_MAX_SUCCESS) return null
-                connection.inputStream.bufferedReader().use { it.readText() }
-            } finally {
-                connection.disconnect()
+            val request =
+                Request
+                    .Builder()
+                    .url(endpoint)
+                    .header("User-Agent", Net.USER_AGENT)
+                    .header("Accept", "application/json")
+                    .build()
+            client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) return null
+                return response.body?.string()
             }
         }
 

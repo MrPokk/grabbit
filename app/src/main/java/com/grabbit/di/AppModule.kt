@@ -6,6 +6,7 @@ import com.grabbit.core.Cache
 import com.grabbit.data.db.AppDatabase
 import com.grabbit.data.db.HistoryDao
 import com.grabbit.data.db.Migrations
+import com.grabbit.data.newpipe.newPipeOkHttpClient
 import com.grabbit.data.update.AndroidApkInstaller
 import com.grabbit.data.update.AppUpdateSource
 import com.grabbit.data.update.GitHubReleasesUpdateSource
@@ -19,6 +20,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import okhttp3.OkHttpClient
 import java.io.File
 import javax.inject.Singleton
 
@@ -41,6 +43,11 @@ object AppModule {
     @Provides
     @Singleton
     fun provideFetchMemoryCache(): FetchMemoryCache = FetchMemoryCache()
+
+    /** One OkHttp client for NewPipe, search HTTP and oEmbed: shared pool, HTTP/2, one TLS setup per host. */
+    @Provides
+    @Singleton
+    fun provideHttpClient(): OkHttpClient = newPipeOkHttpClient()
 
     @Provides
     @Singleton

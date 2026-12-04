@@ -38,6 +38,30 @@ object Links {
         return host == "tiktok.com" || host.endsWith(".tiktok.com")
     }
 
+    /** YouTube video id from a watch/short/embed/live URL, or null when the URL carries none. */
+    fun youtubeVideoId(url: String): String? {
+        if (!isYouTube(url)) return null
+        val query = url.substringAfter('?', "").substringBefore('#')
+        val fromQuery =
+            query
+                .split('&')
+                .firstOrNull { it.startsWith("v=") }
+                ?.substringAfter('=')
+                ?.takeIf { it.isNotBlank() }
+        if (fromQuery != null) return fromQuery
+
+        val path = url.substringBefore('?').substringAfter("://", "").substringAfter('/', "")
+        val fromPath =
+            when {
+                host(url) == "youtu.be" -> path.substringBefore('/')
+                path.startsWith("shorts/") -> path.removePrefix("shorts/").substringBefore('/')
+                path.startsWith("embed/") -> path.removePrefix("embed/").substringBefore('/')
+                path.startsWith("live/") -> path.removePrefix("live/").substringBefore('/')
+                else -> null
+            }
+        return fromPath?.takeIf { it.isNotBlank() }
+    }
+
     fun isRadioPlaylist(url: String): Boolean {
         val query = url.substringAfter('?', "").substringBefore('#')
         return query.isNotBlank() && query.split('&').any(::isRadioParam)

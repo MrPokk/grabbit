@@ -15,6 +15,8 @@ enum class FetchStage(
     ENGINE("engine"),
     STATE_UPDATE("state"),
     PREVIEW_SHOWN("preview"),
+    SEARCH("search"),
+    SEARCH_ENRICH("enrich"),
 }
 
 class FetchTrace(

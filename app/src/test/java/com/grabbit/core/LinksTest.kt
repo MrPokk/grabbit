@@ -38,4 +38,15 @@ class LinksTest {
         assertFalse(Links.looksLikeUrl("https://localhost"))
         assertFalse(Links.looksLikeUrl("ftp://example.com"))
     }
+
+    @Test
+    fun extractsYouTubeVideoId() {
+        assertEquals("dQw4w9WgXcQ", Links.youtubeVideoId("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RD"))
+        assertEquals("dQw4w9WgXcQ", Links.youtubeVideoId("https://youtu.be/dQw4w9WgXcQ?si=abc"))
+        assertEquals("abc123", Links.youtubeVideoId("https://www.youtube.com/shorts/abc123"))
+        assertEquals("abc123", Links.youtubeVideoId("https://www.youtube.com/embed/abc123"))
+        assertEquals("abc123", Links.youtubeVideoId("https://www.youtube.com/live/abc123"))
+        assertNull(Links.youtubeVideoId("https://www.youtube.com/feed/subscriptions"))
+        assertNull(Links.youtubeVideoId("https://example.com/watch?v=x"))
+    }
 }
