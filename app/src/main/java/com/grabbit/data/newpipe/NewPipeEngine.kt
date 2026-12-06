@@ -173,7 +173,7 @@ class NewPipeEngine
                 } catch (e: InfoException) {
                     throw e
                 } catch (e: Exception) {
-                    AppLog.e(TAG, "newpipe fetch failed: ${e.message}", e)
+                    AppLog.e(TAG, "newpipe fetch failed", e)
                     throw InfoException(AppError.unknown("NewPipe: ${e.message}"), e)
                 } finally {
                     fetchCancelled.remove(processId)
@@ -327,7 +327,7 @@ class NewPipeEngine
                     throw e
                 } catch (e: Exception) {
                     if (isDownloadCancelled(taskId)) throw DownloadCancelledException(e)
-                    AppLog.e(TAG, "newpipe download failed: ${e.message}", e)
+                    AppLog.e(TAG, "newpipe download failed", e)
                     throw NewPipeDownloadException("newpipe download failed: ${e.message}", e)
                 } finally {
                     downloadCancelled.remove(taskId)

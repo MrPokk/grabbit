@@ -9,7 +9,7 @@ import java.security.NoSuchAlgorithmException
 private const val TAG = "InfoCache"
 private const val HEX_RADIX = 16
 private const val BYTE_MASK = 0xff
-private const val HASH_ALGORITHM = "SHA-1"
+private const val HASH_ALGORITHM = "SHA-256"
 
 data class CachedInfoFile(
     val path: String,

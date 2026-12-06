@@ -40,6 +40,8 @@ class AndroidApkInstaller(
             .Builder()
             .connectTimeout(AppUpdate.HTTP_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .readTimeout(AppUpdate.HTTP_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            // update assets are HTTPS-only; never follow a downgrade redirect to http
+            .followSslRedirects(false)
             .build(),
 ) : UpdateInstaller {
     override suspend fun install(update: AppUpdateInfo): Result<Unit> =
@@ -72,6 +74,9 @@ class AndroidApkInstaller(
         url: String,
         fileName: String,
     ): File {
+        if (!url.startsWith("https://", ignoreCase = true)) {
+            error("refusing non-HTTPS update download")
+        }
         val dir = File(context.cacheDir, AppUpdate.UPDATE_DIR_NAME).apply { mkdirs() }
         val target = File(dir, fileName)
         val request =
@@ -98,7 +103,10 @@ class AndroidApkInstaller(
         val sums = download(checksumsAssetNonNull.downloadUrl, checksumsAssetNonNull.name).readText()
         val expected = parseSha256Sums(sums)[apkName] ?: error("no checksum for $apkName")
         val actual = sha256Hex(apk)
-        if (!actual.equals(expected, ignoreCase = true)) error("SHA-256 mismatch for $apkName")
+        // constant-time compare of hex digests
+        val actualBytes = actual.lowercase().toByteArray(Charsets.UTF_8)
+        val expectedBytes = expected.lowercase().toByteArray(Charsets.UTF_8)
+        if (!MessageDigest.isEqual(actualBytes, expectedBytes)) error("SHA-256 mismatch for $apkName")
     }
 
     private fun sha256Hex(file: File): String =

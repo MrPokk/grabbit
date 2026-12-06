@@ -18,6 +18,10 @@ One Room database, one entity, one DAO. It stores finished downloads, not the li
 - Add a test when a migration changes stored columns, indices or types; a silent break here loses history.
 - Adding a field means: bump the version, write the `ALTER` or table rebuild, append it to `ALL`, commit the schema JSON, and state the old-to-new path in the change description.
 
+## Backups
+
+`AndroidManifest.xml` sets `android:allowBackup="true"` with `fullBackupContent="@xml/backup_rules"` and `dataExtractionRules="@xml/data_extraction_rules"`. `downloads`, `cookies`, `files/datastore` and `fetch_cache.db*` are excluded from cloud backup and device transfer; `datastore` holds `PROXY`, and `fetch_cache.db` holds short-lived signed stream URLs. History (`grabbit.db`) stays backed up. No `fallbackToDestructiveMigration`.
+
 ## Rules
 
 - History lives in `AppDatabase` (`grabbit.db`), provided through Hilt in `di/AppModule.kt`. The metadata fetch cache has its own `FetchCacheDatabase` (`fetch_cache.db`); do not mix history rows into it or add unrelated tables there. The cache is disposable, but its schema is still versioned: a schema change adds a `Migration` to `Migrations.CACHE` instead of dropping the tables.

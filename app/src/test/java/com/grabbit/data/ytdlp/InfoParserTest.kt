@@ -93,4 +93,24 @@ class InfoParserTest {
         val media = InfoParser.parse(json, "https://example.com/x") as FetchedMedia.Single
         assertEquals(1, media.info.formats.size)
     }
+
+    @Test
+    fun `non-http webpage_url falls back to source url`() {
+        val json =
+            """
+            {"id":"x","title":"t","webpage_url":"--exec foo","formats":[]}
+            """.trimIndent()
+        val media = InfoParser.parse(json, "https://youtu.be/x") as FetchedMedia.Single
+        assertEquals("https://youtu.be/x", media.info.url)
+    }
+
+    @Test
+    fun `http webpage_url is kept`() {
+        val json =
+            """
+            {"id":"x","title":"t","webpage_url":"https://www.youtube.com/watch?v=x","formats":[]}
+            """.trimIndent()
+        val media = InfoParser.parse(json, "https://youtu.be/x") as FetchedMedia.Single
+        assertEquals("https://www.youtube.com/watch?v=x", media.info.url)
+    }
 }

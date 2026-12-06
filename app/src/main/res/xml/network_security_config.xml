@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Arbitrary http(s) media targets still work, but app-owned API hosts must never use cleartext. -->
+    <base-config cleartextTrafficPermitted="true" />
+
+    <domain-config cleartextTrafficPermitted="false">
+        <!-- self-update + releases -->
+        <domain includeSubdomains="false">api.github.com</domain>
+        <domain includeSubdomains="false">github.com</domain>
+        <domain includeSubdomains="false">objects.githubusercontent.com</domain>
+        <!-- search -->
+        <domain includeSubdomains="false">search.brave.com</domain>
+        <!-- known media hosts: app only ever uses https for these -->
+        <domain includeSubdomains="true">youtube.com</domain>
+        <domain includeSubdomains="false">youtu.be</domain>
+        <domain includeSubdomains="true">tiktok.com</domain>
+        <domain includeSubdomains="true">instagram.com</domain>
+        <domain includeSubdomains="false">x.com</domain>
+        <domain includeSubdomains="false">twitter.com</domain>
+        <domain includeSubdomains="true">soundcloud.com</domain>
+        <domain includeSubdomains="true">vimeo.com</domain>
+        <domain includeSubdomains="true">reddit.com</domain>
+        <!-- NewPipe / YouTube internals -->
+        <domain includeSubdomains="true">googleapis.com</domain>
+        <domain includeSubdomains="true">gstatic.com</domain>
+        <domain includeSubdomains="true">ytimg.com</domain>
+    </domain-config>
+</network-security-config>

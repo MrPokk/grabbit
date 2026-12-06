@@ -163,7 +163,7 @@ class YtDlpEngine
             return withContext(Dispatchers.IO) {
                 val startedAt = FetchTrace.startedAt()
                 val request = RequestFactory.build(spec)
-                AppLog.d(TAG) { "download command: ${request.buildCommand()}" }
+                AppLog.d(TAG) { "download command: ${AppLog.redactCommand(request.buildCommand())}" }
                 val response =
                     try {
                         YoutubeDL.getInstance().execute(request, spec.taskId) { progress, eta, line ->
@@ -175,12 +175,12 @@ class YtDlpEngine
                         AppLog.e(TAG, "yt-dlp download was cancelled", e)
                         throw DownloadCancelledException(e)
                     } catch (e: Exception) {
-                        AppLog.e(TAG, "yt-dlp download failed: ${e.message}", e)
+                        AppLog.e(TAG, "yt-dlp download failed", e)
                         throw DownloadException(ErrorMapper.fromYtDlp(e.message, spec.url), e)
                     }
                 AppLog.d(TAG) {
                     "download exit=${response.exitCode} run=${FetchTrace.sinceMs(startedAt)}ms " +
-                        "loadInfoJson=${spec.infoJsonPath != null} stderr=${response.err}"
+                        "loadInfoJson=${spec.infoJsonPath != null} stderrLen=${response.err.length}"
                 }
                 outputFile(spec)
             }
@@ -294,7 +294,7 @@ class YtDlpEngine
                         loadMixAsPlaylist,
                         extractorArgs,
                     )
-                AppLog.d(TAG) { "fetch command: ${request.buildCommand()}" }
+                AppLog.d(TAG) { "fetch command: ${AppLog.redactCommand(request.buildCommand())}" }
                 val timedOut = AtomicBoolean(false)
                 val watchdog =
                     launch {
@@ -329,7 +329,7 @@ class YtDlpEngine
             val response = YoutubeDL.getInstance().execute(request, processId)
             trace?.record(FetchStage.YTDLP_RUN, FetchTrace.sinceMs(runStartedAt))
             AppLog.d(TAG) {
-                "fetch exit=${response.exitCode} stdout=${response.out.length} stderr=${response.err}"
+                "fetch exit=${response.exitCode} stdout=${response.out.length} stderrLen=${response.err.length}"
             }
             val parsedStartedAt = FetchTrace.startedAt()
             val parsed = parseResponse(response.out, normalizedUrl)
@@ -354,7 +354,7 @@ class YtDlpEngine
             }
 
         private fun metadataParseFailure(e: Exception): InfoException {
-            AppLog.e(TAG, "metadata parse failed: ${e.message}", e)
+            AppLog.e(TAG, "metadata parse failed", e)
             return InfoException(AppError.unknown("Could not read metadata: ${e.message}"))
         }
 
@@ -374,7 +374,7 @@ class YtDlpEngine
             timedOut: AtomicBoolean,
             normalizedUrl: String,
         ): Nothing {
-            AppLog.e(TAG, "yt-dlp fetch failed: ${e.message}", e)
+            AppLog.e(TAG, "yt-dlp fetch failed", e)
             if (timedOut.get()) {
                 throw InfoException(AppError(R.string.error_fetch_timeout, e.message), e)
             }

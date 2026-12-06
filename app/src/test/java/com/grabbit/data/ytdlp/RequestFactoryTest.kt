@@ -5,6 +5,7 @@ import com.grabbit.data.download.MediaType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 import java.io.File
 
@@ -135,5 +136,36 @@ class RequestFactoryTest {
     @Test
     fun loadInfoJsonIsOmittedWithoutCachedInfo() {
         assertFalse(RequestFactory.build(spec(DownloadOptions())).buildCommand().contains("--load-info-json"))
+    }
+
+    @Test
+    fun `rejects URL that looks like a yt-dlp option`() {
+        val exec = spec(DownloadOptions()).copy(url = "--exec foo")
+
+        try {
+            RequestFactory.build(exec)
+            fail("RequestFactory.build accepted '--exec foo'")
+        } catch (e: IllegalArgumentException) {
+            // expected
+        }
+        try {
+            RequestFactory.buildFetchRequest("--exec foo", false)
+            fail("buildFetchRequest accepted '--exec foo'")
+        } catch (e: IllegalArgumentException) {
+            // expected
+        }
+    }
+
+    @Test
+    fun `ends options before url`() {
+        val download = RequestFactory.build(spec(DownloadOptions())).buildCommand()
+        assertEquals("https://youtu.be/abc", download.last())
+        assertEquals("--", download[download.size - 2])
+        // `--` must come after `--print-to-file`, so it cannot disable it
+        assertTrue(download.indexOf("--print-to-file") < download.lastIndexOf("--"))
+
+        val fetch = RequestFactory.buildFetchRequest("https://youtu.be/abc", false).buildCommand()
+        assertEquals("https://youtu.be/abc", fetch.last())
+        assertEquals("--", fetch[fetch.size - 2])
     }
 }

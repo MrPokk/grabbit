@@ -9,7 +9,16 @@ private const val COLLISION_SUFFIX = " (%d)"
 object FileName {
     const val FALLBACK_NAME = "download"
 
-    fun sanitize(name: String): String = name.replace(FILE_NAME_ILLEGAL_CHARS, "_").trim().ifBlank { FALLBACK_NAME }
+    fun sanitize(name: String): String {
+        // Strip separators + NUL; reject "." / ".." so `File(dir, name)` can never traverse upward.
+        val cleaned =
+            name
+                .replace(FILE_NAME_ILLEGAL_CHARS, "_")
+                .replace("\u0000", "")
+                .trim()
+                .ifBlank { FALLBACK_NAME }
+        return if (cleaned == "." || cleaned == "..") FALLBACK_NAME else cleaned
+    }
 
     fun unique(
         candidate: String,

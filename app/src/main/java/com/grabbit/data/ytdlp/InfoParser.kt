@@ -1,5 +1,6 @@
 package com.grabbit.data.ytdlp
 
+import com.grabbit.core.Links
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -43,7 +44,8 @@ object InfoParser {
         return FetchedMedia.Single(
             MediaInfo(
                 id = id,
-                url = root.string("webpage_url") ?: sourceUrl,
+                url =
+                    root.string("webpage_url")?.takeIf { Links.looksLikeUrl(it) && it.startsWith("http") } ?: sourceUrl,
                 title = title,
                 uploader = root.string("uploader") ?: root.string("channel") ?: root.string("creator"),
                 durationSeconds = root.seconds("duration"),
@@ -129,7 +131,7 @@ object InfoParser {
         entry: JsonObject,
         id: String,
     ): String? {
-        entry.string("webpage_url")?.takeIf { it.startsWith("http") }?.let { return it }
+        entry.string("webpage_url")?.takeIf { Links.looksLikeUrl(it) && it.startsWith("http") }?.let { return it }
         entry.string("url")?.takeIf { it.startsWith("http") }?.let { return it }
         val ieKey = entry.string("ie_key") ?: entry.string("extractor_key") ?: ""
         return if (ieKey.contains("Youtube", ignoreCase = true)) {

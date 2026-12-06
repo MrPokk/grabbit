@@ -27,6 +27,14 @@ data class DownloadSpec(
 )
 
 object RequestFactory {
+    /** Reject anything that is not a plain http(s) URL so a URL can't become a yt-dlp option. */
+    private fun safeUrl(url: String): String {
+        require(Links.looksLikeUrl(url) && url.startsWith("http", ignoreCase = true)) {
+            "refusing non-http(s) URL"
+        }
+        return url
+    }
+
     fun buildFetchRequest(
         url: String,
         loadMixAsPlaylist: Boolean,
@@ -42,7 +50,7 @@ object RequestFactory {
         loadMixAsPlaylist: Boolean,
         extractorArgs: String,
     ): YoutubeDLRequest =
-        YoutubeDLRequest(url).apply {
+        YoutubeDLRequest(safeUrl(url)).apply {
             addOption("--dump-single-json")
             addOption("--flat-playlist")
             addOption("--playlist-end", Limits.MAX_PLAYLIST_ITEMS)
@@ -58,11 +66,13 @@ object RequestFactory {
                     addOption("--playlist-end", Limits.MIX_PLAYLIST_END)
                 }
             }
+            // end-of-options marker appended after `commands`, immediately before the URL
+            addCommands(listOf("--"))
         }
 
     fun build(spec: DownloadSpec): YoutubeDLRequest {
         val options = spec.options
-        val request = YoutubeDLRequest(spec.url)
+        val request = YoutubeDLRequest(safeUrl(spec.url))
 
         request.addOption("--ignore-config")
         request.addOption("--newline")
@@ -129,6 +139,9 @@ object RequestFactory {
 
         spec.cookiesPath?.let { request.addOption("--cookies", it) }
         spec.proxy?.takeIf { it.isNotBlank() }?.let { request.addOption("--proxy", it) }
+
+        // end-of-options marker appended after `commands`, immediately before the URL
+        request.addCommands(listOf("--"))
 
         return request
     }
