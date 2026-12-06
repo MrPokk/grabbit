@@ -28,6 +28,19 @@ object Timing {
     const val PLATFORM_COLOR_DURATION_MS = 300
     const val SEARCH_HTTP_TIMEOUT_MS = 15_000
 
+    /** Bounded retry for transient search HTTP failures (429 rate limit, 503). */
+    const val SEARCH_RETRY_MAX = 2
+    const val SEARCH_RETRY_BASE_DELAY_MS = 500L
+    const val SEARCH_RETRY_MAX_DELAY_MS = 5_000L
+
+    /** Max concurrent per-item requests (TikTok enrichment) so a search can't rate-limit itself. */
+    const val SEARCH_ENRICH_CONCURRENCY = 4
+
+    /** TikTok in-app WebView search: load timeout, captcha-verification wait, page-settle delay. */
+    const val TIKTOK_WEBVIEW_TIMEOUT_MS = 20_000L
+    const val TIKTOK_WEBVIEW_VERIFY_TIMEOUT_MS = 120_000L
+    const val TIKTOK_WEBVIEW_SETTLE_MS = 800L
+
     const val SECONDS_PER_MINUTE = 60
     const val MINUTES_PER_HOUR = 60
 }
@@ -36,6 +49,11 @@ object Net {
     const val USER_AGENT =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
             "(KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+
+    /** Normal mobile Chrome UA for in-app WebView (TikTok serves results to mobile, not anti-bot fallback). */
+    const val MOBILE_USER_AGENT =
+        "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 " +
+            "(KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
 }
 
 object Defaults {

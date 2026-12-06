@@ -2,6 +2,7 @@ package com.grabbit.ui.home
 
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,9 +10,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -28,12 +31,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -65,12 +67,12 @@ internal fun UrlCard(
     val searching = state.searching
     val clipboardHint = state.clipboardHint
     val selectedPlatform = state.selectedPlatform
-    val noIndicator = MaterialTheme.colorScheme.onSurface.copy(alpha = 0f)
     val searchMode = selectedPlatform != null
     val platformName = selectedPlatform?.let { stringResource(it.labelRes) }
     val busy = loading || searching
     SharedTransitionLayout(modifier = modifier) {
         Column(
+            modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background),
             verticalArrangement = Arrangement.spacedBy(Dimens.sm),
         ) {
             PlatformSelectorRow(
@@ -80,45 +82,58 @@ internal fun UrlCard(
                 modifier = Modifier.padding(start = Dimens.xxs),
             )
 
-            TextField(
-                value = url,
-                onValueChange = onUrlChange,
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.extraLarge,
-                colors =
-                    TextFieldDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        focusedIndicatorColor = noIndicator,
-                        unfocusedIndicatorColor = noIndicator,
-                        disabledIndicatorColor = noIndicator,
-                        errorIndicatorColor = noIndicator,
-                    ),
-                label = {
-                    Text(
-                        text =
-                            if (platformName != null) {
-                                stringResource(R.string.search_hint, platformName)
-                            } else {
-                                stringResource(R.string.url_hint)
-                            },
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                singleLine = true,
-                leadingIcon = {
-                    Icon(
-                        imageVector = if (searchMode) Icons.Rounded.Search else Icons.Rounded.Link,
-                        contentDescription = null,
-                    )
-                },
-                trailingIcon = {
+            Column(Modifier.fillMaxWidth()) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth().height(Dimens.iconLg),
+                    shape = MaterialTheme.shapes.extraLarge,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                ) {
                     Row(
-                        modifier = Modifier.padding(end = Dimens.xs),
+                        modifier = Modifier.padding(horizontal = Dimens.md, vertical = Dimens.xs),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        Icon(
+                            imageVector = if (searchMode) Icons.Rounded.Search else Icons.Rounded.Link,
+                            contentDescription = null,
+                        )
+                        BasicTextField(
+                            value = url,
+                            onValueChange = onUrlChange,
+                            modifier = Modifier.weight(1f).padding(horizontal = Dimens.xs),
+                            singleLine = true,
+                            textStyle =
+                                MaterialTheme.typography.bodyLarge.copy(
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                ),
+                            cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
+                            keyboardOptions =
+                                KeyboardOptions(
+                                    keyboardType = if (searchMode) KeyboardType.Text else KeyboardType.Uri,
+                                    imeAction = if (searchMode) ImeAction.Search else ImeAction.Go,
+                                ),
+                            keyboardActions =
+                                KeyboardActions(
+                                    onGo = { onSubmit() },
+                                    onSearch = { onSubmit() },
+                                ),
+                            decorationBox = { inner ->
+                                if (url.isEmpty()) {
+                                    Text(
+                                        text =
+                                            if (platformName != null) {
+                                                stringResource(R.string.search_hint, platformName)
+                                            } else {
+                                                stringResource(R.string.url_hint)
+                                            },
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                                inner()
+                            },
+                        )
                         if (url.isNotEmpty()) {
                             IconButton(onClick = onClear) {
                                 Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.cd_clear))
@@ -132,24 +147,16 @@ internal fun UrlCard(
                                 Modifier.align(Alignment.CenterVertically),
                         )
                     }
-                },
-                supportingText =
-                    if (clipboardHint && !searchMode) {
-                        { Text(stringResource(R.string.clipboard_hint)) }
-                    } else {
-                        null
-                    },
-                keyboardOptions =
-                    KeyboardOptions(
-                        keyboardType = if (searchMode) KeyboardType.Text else KeyboardType.Uri,
-                        imeAction = if (searchMode) ImeAction.Search else ImeAction.Go,
-                    ),
-                keyboardActions =
-                    KeyboardActions(
-                        onGo = { onSubmit() },
-                        onSearch = { onSubmit() },
-                    ),
-            )
+                }
+                if (clipboardHint && !searchMode) {
+                    Text(
+                        text = stringResource(R.string.clipboard_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = Dimens.md, top = Dimens.xxs),
+                    )
+                }
+            }
 
             UrlActionRow(
                 onPaste = onPaste,

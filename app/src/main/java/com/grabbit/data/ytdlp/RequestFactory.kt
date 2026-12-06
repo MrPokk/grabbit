@@ -27,11 +27,13 @@ data class DownloadSpec(
 )
 
 object RequestFactory {
-    /** Reject anything that is not a plain http(s) URL so a URL can't become a yt-dlp option. */
-    private fun safeUrl(url: String): String {
-        require(Links.looksLikeUrl(url) && url.startsWith("http", ignoreCase = true)) {
-            "refusing non-http(s) URL"
-        }
+    // yt-dlp search pseudo-URLs (e.g. ytsearch10:query); not http(s) but never a yt-dlp option either.
+    private val YT_DLP_SEARCH = Regex("""^ytsearch\d*:.+""", RegexOption.IGNORE_CASE)
+
+    /** Reject anything that is not a plain http(s) URL (or yt-dlp search) so a URL can't become a yt-dlp option. */
+    internal fun safeUrl(url: String): String {
+        val plainHttp = Links.looksLikeUrl(url) && url.startsWith("http", ignoreCase = true)
+        require(plainHttp || YT_DLP_SEARCH.matches(url)) { "refusing non-http(s) URL" }
         return url
     }
 

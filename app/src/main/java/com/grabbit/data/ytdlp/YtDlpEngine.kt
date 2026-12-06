@@ -288,13 +288,6 @@ class YtDlpEngine
         ): FetchedMedia =
             withContext(Dispatchers.IO) {
                 val processStartedAt = FetchTrace.startedAt()
-                val request =
-                    RequestFactory.buildFetchRequestWithExtractorArgs(
-                        normalizedUrl,
-                        loadMixAsPlaylist,
-                        extractorArgs,
-                    )
-                AppLog.d(TAG) { "fetch command: ${AppLog.redactCommand(request.buildCommand())}" }
                 val timedOut = AtomicBoolean(false)
                 val watchdog =
                     launch {
@@ -302,6 +295,13 @@ class YtDlpEngine
                         if (YoutubeDL.getInstance().destroyProcessById(processId)) timedOut.set(true)
                     }
                 try {
+                    val request =
+                        RequestFactory.buildFetchRequestWithExtractorArgs(
+                            normalizedUrl,
+                            loadMixAsPlaylist,
+                            extractorArgs,
+                        )
+                    AppLog.d(TAG) { "fetch command: ${AppLog.redactCommand(request.buildCommand())}" }
                     runFetch(request, normalizedUrl, processId, trace, processStartedAt)
                 } catch (e: CancellationException) {
                     YoutubeDL.getInstance().destroyProcessById(processId)

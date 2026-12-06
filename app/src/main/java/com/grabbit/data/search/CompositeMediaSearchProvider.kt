@@ -1,12 +1,16 @@
 package com.grabbit.data.search
 
+import com.grabbit.core.AppLog
 import com.grabbit.core.FetchStage
 import com.grabbit.core.FetchTrace
 import com.grabbit.core.MediaPlatform
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
+
+private const val TAG = "CompositeSearch"
 
 class CompositeMediaSearchProvider
     @Inject
@@ -36,11 +40,24 @@ class CompositeMediaSearchProvider
                     return@flow
                 }
 
-                val provider = providers.firstOrNull { it.supports(platform) } ?: return@flow
+                val provider = providers.firstOrNull { it.supports(platform) }
+                if (provider == null) {
+                    // Not silently swallowed: no provider for this platform would emit nothing otherwise.
+                    AppLog.e(TAG, "no search provider for platform=$platform query='${query.trim()}'")
+                    return@flow
+                }
                 var last: List<MediaSearchResult> = emptyList()
-                provider.search(platform, query, limit, trace).collect { results ->
-                    last = results
-                    emit(results)
+                try {
+                    provider.search(platform, query, limit, trace).collect { results ->
+                        last = results
+                        emit(results)
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Surface provider failures: log via AppLog and rethrow, never swallow into an empty list.
+                    AppLog.e(TAG, "provider=${provider.javaClass.simpleName} platform=$platform search failed", e)
+                    throw e
                 }
                 cache.put(key, last)
             }

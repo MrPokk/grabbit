@@ -20,20 +20,18 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,10 +41,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -69,13 +67,11 @@ import com.grabbit.ui.theme.Dimens
 
 private val HistoryThumbnailWidth = 88.dp
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
     val items by viewModel.items.collectAsStateWithLifecycle()
     val query by viewModel.query.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val context = LocalContext.current
     var pendingDelete by remember { mutableStateOf<Pair<HistoryEntity, DeleteMode>?>(null) }
 
@@ -87,38 +83,52 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
     }
 
     Column(Modifier.fillMaxSize()) {
-        TopAppBar(
-            title = { Text(stringResource(R.string.history_title)) },
-            scrollBehavior = scrollBehavior,
-        )
-
         Surface(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(start = Dimens.lg, top = Dimens.md, end = Dimens.lg, bottom = Dimens.md),
+                    .padding(start = Dimens.md, top = Dimens.md, end = Dimens.md, bottom = Dimens.xs)
+                    .height(Dimens.iconLg),
             shape = MaterialTheme.shapes.extraLarge,
-            color = Color.Transparent,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
-            SearchBarDefaults.InputField(
-                query = query,
-                onQueryChange = viewModel::setQuery,
-                onSearch = { _ -> Unit },
-                expanded = false,
-                onExpandedChange = { _ -> Unit },
-                placeholder = { Text(stringResource(R.string.history_search)) },
-                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (query.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.setQuery("") }) {
-                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.cd_clear))
+            Row(
+                modifier = Modifier.padding(horizontal = Dimens.md, vertical = Dimens.xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    Icons.Rounded.Search,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                BasicTextField(
+                    value = query,
+                    onValueChange = viewModel::setQuery,
+                    modifier = Modifier.weight(1f).padding(horizontal = Dimens.xs),
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    decorationBox = { inner ->
+                        if (query.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.history_search),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyLarge,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
+                        inner()
+                    },
+                )
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = { viewModel.setQuery("") }) {
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.cd_clear))
                     }
-                },
-            )
+                }
+            }
         }
-
-        Spacer(Modifier.height(Dimens.xs))
 
         if (items.isEmpty()) {
             EmptyState(
@@ -132,9 +142,7 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
         } else {
             LazyColumn(
                 modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .nestedScroll(scrollBehavior.nestedScrollConnection),
+                    Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = Dimens.md, end = Dimens.md, bottom = Dimens.xl),
                 verticalArrangement = Arrangement.spacedBy(Dimens.xs),
             ) {

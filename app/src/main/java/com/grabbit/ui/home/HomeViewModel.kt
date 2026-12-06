@@ -20,6 +20,7 @@ import com.grabbit.data.preview.OEmbedPreviewProvider
 import com.grabbit.data.search.MediaSearchProvider
 import com.grabbit.data.search.MediaSearchResult
 import com.grabbit.data.search.SearchException
+import com.grabbit.data.search.TikTokWebViewSearch
 import com.grabbit.data.settings.AppSettings
 import com.grabbit.data.settings.SettingsRepository
 import com.grabbit.data.ytdlp.FetchedMedia
@@ -44,7 +45,7 @@ internal const val HOME_TAG = "HomeViewModel"
 private const val FETCH_DEBOUNCE_MS = 150L
 
 @HiltViewModel
-@Suppress("LongParameterList")
+@Suppress("LongParameterList", "TooManyFunctions")
 class HomeViewModel
     @Inject
     constructor(
@@ -54,6 +55,7 @@ class HomeViewModel
         internal val downloads: DownloadRepository,
         internal val settingsRepository: SettingsRepository,
         private val searchProvider: MediaSearchProvider,
+        private val tiktokWebView: TikTokWebViewSearch,
         private val oEmbed: OEmbedPreviewProvider,
     ) : ViewModel() {
         data class UiState(
@@ -93,6 +95,20 @@ class HomeViewModel
 
         internal fun replaceState(value: UiState) {
             _state.value = value
+        }
+
+        /** TikTok anti-bot/captcha: show WebView for manual verification, then resume. */
+        val tiktokVerification: StateFlow<Boolean> = tiktokWebView.needsVerification
+
+        fun onTikTokVerificationDone() {
+            tiktokWebView.completeVerification()
+        }
+
+        fun tiktokVerificationWebView(): android.webkit.WebView? = tiktokWebView.webViewForVerification()
+
+        /** Cancel any in-flight TikTok WebView work (e.g. screen exit). */
+        fun cancelTikTokWebView() {
+            tiktokWebView.cancel()
         }
 
         val settings: StateFlow<AppSettings> =
@@ -300,6 +316,17 @@ class HomeViewModel
                         if (searchGeneration == generation) {
                             _state.update { it.copy(searchError = e.error, searchResults = emptyList()) }
                         }
+                    } catch (e: Exception) {
+                        // Provider errors must not be silently swallowed; log and surface them.
+                        AppLog.e(HOME_TAG, "search failed with unexpected error", e)
+                        if (searchGeneration == generation) {
+                            _state.update {
+                                it.copy(
+                                    searchError = AppError(R.string.error_search_failed, e.message),
+                                    searchResults = emptyList(),
+                                )
+                            }
+                        }
                     } finally {
                         if (searchGeneration == generation) {
                             _state.update { it.copy(searching = false) }
@@ -425,6 +452,11 @@ class HomeViewModel
             searchJob = null
             searchGeneration++
             _state.update { it.copy(loading = false, searching = false) }
+        }
+
+        override fun onCleared() {
+            tiktokWebView.close()
+            super.onCleared()
         }
 
         internal fun cancelPreview() {
