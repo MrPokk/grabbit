@@ -50,9 +50,10 @@ internal fun SettingsCard(content: @Composable () -> Unit) {
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = Dimens.md),
+        shape = MaterialTheme.shapes.large,
         colors =
             CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             ),
     ) {
         Column { content() }

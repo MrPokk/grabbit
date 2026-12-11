@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import com.grabbit.R
 import com.grabbit.core.AppLog
+import com.grabbit.ui.theme.ComponentShapes
 import java.io.File
 
 private const val TAG = "DownloadActions"
@@ -56,7 +57,8 @@ fun DownloadActionsMenu(
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismiss,
-        shape = MaterialTheme.shapes.large,
+        shape = ComponentShapes.MenuExteriorShape,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         DropdownMenuItem(
             text = { Text(stringResource(R.string.action_open)) },

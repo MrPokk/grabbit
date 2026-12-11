@@ -56,6 +56,7 @@ import com.grabbit.data.settings.AppSettings
 import com.grabbit.data.settings.toDownloadOptions
 import com.grabbit.data.ytdlp.FetchedMedia
 import com.grabbit.data.ytdlp.availableHeights
+import com.grabbit.ui.theme.ComponentShapes
 import com.grabbit.ui.theme.Dimens
 
 private const val TAG = "FormatSheet"
@@ -110,7 +111,12 @@ fun FormatSheet(
 
     var advancedExpanded by remember { mutableStateOf(false) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        shape = ComponentShapes.BottomSheetShape,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Column(
                 modifier =

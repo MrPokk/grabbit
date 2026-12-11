@@ -53,6 +53,7 @@ import com.grabbit.ui.components.DownloadActionsCallbacks
 import com.grabbit.ui.components.DownloadActionsMenu
 import com.grabbit.ui.components.Thumbnail
 import com.grabbit.ui.components.WordTruncatedText
+import com.grabbit.ui.theme.ComponentShapes
 import com.grabbit.ui.theme.Dimens
 import com.grabbit.ui.theme.Motion
 import kotlinx.coroutines.delay
@@ -120,7 +121,7 @@ internal fun TaskCard(
             if (task.status == TaskStatus.FAILED) {
                 MaterialTheme.colorScheme.errorContainer
             } else {
-                MaterialTheme.colorScheme.surfaceContainerLow
+                MaterialTheme.colorScheme.surfaceContainerHigh
             },
         animationSpec = Motion.StatusColorSpec,
         label = "taskCardColor",
@@ -130,7 +131,7 @@ internal fun TaskCard(
     val cardModifier =
         Modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
+            .clip(ComponentShapes.CardShape)
             .graphicsLayer {
                 scaleX = popScale
                 scaleY = popScale
@@ -151,6 +152,7 @@ internal fun TaskCard(
     Box {
         Card(
             modifier = cardModifier,
+            shape = ComponentShapes.CardShape,
             colors = CardDefaults.cardColors(containerColor = cardColor),
         ) {
             Column(Modifier.padding(Dimens.sm)) {

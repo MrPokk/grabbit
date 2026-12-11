@@ -44,6 +44,7 @@ import com.grabbit.core.AppLog
 import com.grabbit.core.Formatters
 import com.grabbit.core.UiValues
 import com.grabbit.data.download.ConvertFormat
+import com.grabbit.ui.theme.ComponentShapes
 import com.grabbit.ui.theme.Dimens
 
 private const val TAG = "ConvertScreen"
@@ -57,9 +58,10 @@ internal fun PickedFileCard(
     val resources = LocalResources.current
     Card(
         modifier = Modifier.fillMaxWidth(),
+        shape = ComponentShapes.CardShape,
         colors =
             CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             ),
     ) {
         Row(
@@ -185,6 +187,7 @@ internal fun ResultCard(
     val context = LocalContext.current
     Card(
         modifier = Modifier.fillMaxWidth(),
+        shape = ComponentShapes.CardShape,
         colors =
             CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -232,6 +235,7 @@ internal fun ConvertErrorCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
+        shape = ComponentShapes.CardShape,
         colors =
             CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.errorContainer,

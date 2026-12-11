@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.grabbit.ui.home
 
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -5,6 +7,7 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,8 +25,11 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Link
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ButtonShapes
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -32,6 +38,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,7 +53,9 @@ import com.grabbit.core.Formatters
 import com.grabbit.core.MediaPlatform
 import com.grabbit.core.UiValues
 import com.grabbit.data.ytdlp.PlaylistItem
+import com.grabbit.ui.components.ConnectedButtonGroup
 import com.grabbit.ui.components.Thumbnail
+import com.grabbit.ui.theme.ComponentShapes
 import com.grabbit.ui.theme.Dimens
 
 private val PlaylistThumbnailWidth = 72.dp
@@ -85,7 +94,7 @@ internal fun UrlCard(
             Column(Modifier.fillMaxWidth()) {
                 Surface(
                     modifier = Modifier.fillMaxWidth().height(Dimens.iconLg),
-                    shape = MaterialTheme.shapes.extraLarge,
+                    shape = RoundedCornerShape(ComponentShapes.SearchExteriorCornerRadius),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 ) {
                     Row(
@@ -181,46 +190,68 @@ private fun UrlActionRow(
     loading: Boolean,
     searching: Boolean,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.xs)) {
-        OutlinedButton(
-            onClick = onPaste,
-            shape = MaterialTheme.shapes.extraLarge,
-            modifier = Modifier.weight(1f),
-        ) {
-            Icon(
-                Icons.Rounded.ContentPaste,
-                contentDescription = null,
-                modifier = Modifier.size(Dimens.iconSm),
-            )
-            Spacer(Modifier.width(Dimens.xxs))
-            Text(stringResource(R.string.action_paste))
-        }
-        Button(
-            onClick = onSubmit,
-            enabled = url.isNotBlank() && !busy,
-            shape = MaterialTheme.shapes.extraLarge,
-            modifier = Modifier.weight(1f),
-        ) {
-            Icon(
-                imageVector = if (searchMode) Icons.Rounded.Search else Icons.Rounded.Download,
-                contentDescription = null,
-                modifier = Modifier.size(Dimens.iconSm),
-            )
-            Spacer(Modifier.width(Dimens.xxs))
-            Text(
-                text =
-                    stringResource(
-                        when {
-                            loading -> R.string.fetching
-                            searching -> R.string.searching
-                            searchMode -> R.string.action_search
-                            else -> R.string.action_fetch
-                        },
-                    ),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+    ConnectedButtonGroup(modifier = Modifier.fillMaxWidth()) {
+        customItem(
+            buttonGroupContent = {
+                val interactionSource = remember { MutableInteractionSource() }
+                OutlinedButton(
+                    onClick = onPaste,
+                    interactionSource = interactionSource,
+                    shapes =
+                        ButtonShapes(
+                            shape = ButtonGroupDefaults.connectedLeadingButtonShape,
+                            pressedShape = ButtonGroupDefaults.connectedLeadingButtonPressShape,
+                        ),
+                    modifier = Modifier.animateWidth(interactionSource),
+                ) {
+                    Icon(
+                        Icons.Rounded.ContentPaste,
+                        contentDescription = null,
+                        modifier = Modifier.size(Dimens.iconSm),
+                    )
+                    Spacer(Modifier.width(Dimens.xxs))
+                    Text(stringResource(R.string.action_paste))
+                }
+            },
+            menuContent = { },
+        )
+        customItem(
+            buttonGroupContent = {
+                val interactionSource = remember { MutableInteractionSource() }
+                Button(
+                    onClick = onSubmit,
+                    enabled = url.isNotBlank() && !busy,
+                    interactionSource = interactionSource,
+                    shapes =
+                        ButtonShapes(
+                            shape = ButtonGroupDefaults.connectedTrailingButtonShape,
+                            pressedShape = ButtonGroupDefaults.connectedTrailingButtonPressShape,
+                        ),
+                    modifier = Modifier.animateWidth(interactionSource),
+                ) {
+                    Icon(
+                        imageVector = if (searchMode) Icons.Rounded.Search else Icons.Rounded.Download,
+                        contentDescription = null,
+                        modifier = Modifier.size(Dimens.iconSm),
+                    )
+                    Spacer(Modifier.width(Dimens.xxs))
+                    Text(
+                        text =
+                            stringResource(
+                                when {
+                                    loading -> R.string.fetching
+                                    searching -> R.string.searching
+                                    searchMode -> R.string.action_search
+                                    else -> R.string.action_fetch
+                                },
+                            ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            },
+            menuContent = { },
+        )
     }
 }
 

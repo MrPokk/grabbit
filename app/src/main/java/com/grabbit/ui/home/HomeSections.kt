@@ -47,6 +47,7 @@ import com.grabbit.ui.components.ErrorCard
 import com.grabbit.ui.components.ListItemTransition
 import com.grabbit.ui.components.QuickDownloadControls
 import com.grabbit.ui.components.Thumbnail
+import com.grabbit.ui.theme.ComponentShapes
 import com.grabbit.ui.theme.Dimens
 
 internal val ListThumbnailWidth = 96.dp
@@ -217,7 +218,7 @@ internal fun LinkPreviewCard(
     preview: LinkPreview,
     loading: Boolean,
 ) {
-    Card(Modifier.fillMaxWidth()) {
+    Card(Modifier.fillMaxWidth(), shape = ComponentShapes.CardShape) {
         Column {
             Thumbnail(
                 url = preview.thumbnailUrl,
@@ -225,7 +226,7 @@ internal fun LinkPreviewCard(
                     Modifier
                         .fillMaxWidth()
                         .aspectRatio(UiValues.THUMBNAIL_ASPECT_RATIO),
-                shape = MaterialTheme.shapes.extraSmall,
+                shape = ComponentShapes.ThumbnailShape,
             )
             Column(Modifier.padding(Dimens.md), verticalArrangement = Arrangement.spacedBy(Dimens.xs)) {
                 Text(
@@ -263,7 +264,7 @@ internal fun PhotoPostCard(
     onQuickDownload: () -> Unit,
     onMediaTypeChange: (MediaType) -> Unit,
 ) {
-    Card(Modifier.fillMaxWidth()) {
+    Card(Modifier.fillMaxWidth(), shape = ComponentShapes.CardShape) {
         Column {
             Thumbnail(
                 url = media.thumbnail,
@@ -271,7 +272,7 @@ internal fun PhotoPostCard(
                     Modifier
                         .fillMaxWidth()
                         .aspectRatio(UiValues.THUMBNAIL_ASPECT_RATIO),
-                shape = MaterialTheme.shapes.extraSmall,
+                shape = ComponentShapes.ThumbnailShape,
             )
             Column(Modifier.padding(Dimens.md), verticalArrangement = Arrangement.spacedBy(Dimens.xs)) {
                 Text(
@@ -327,7 +328,7 @@ internal fun PreviewCard(
     onQuickDownload: () -> Unit,
     onMediaTypeChange: (MediaType) -> Unit,
 ) {
-    Card(Modifier.fillMaxWidth()) {
+    Card(Modifier.fillMaxWidth(), shape = ComponentShapes.CardShape) {
         Column {
             Thumbnail(
                 url = media.thumbnail,
@@ -335,7 +336,7 @@ internal fun PreviewCard(
                     Modifier
                         .fillMaxWidth()
                         .aspectRatio(UiValues.THUMBNAIL_ASPECT_RATIO),
-                shape = MaterialTheme.shapes.extraSmall,
+                shape = ComponentShapes.ThumbnailShape,
             )
             Column(Modifier.padding(Dimens.md), verticalArrangement = Arrangement.spacedBy(Dimens.xs)) {
                 Text(
@@ -392,7 +393,7 @@ internal fun CollectionCard(
     media: FetchedMedia.Collection,
     engineUsed: String? = null,
 ) {
-    Card(Modifier.fillMaxWidth()) {
+    Card(Modifier.fillMaxWidth(), shape = ComponentShapes.CardShape) {
         Row(Modifier.padding(Dimens.md)) {
             Thumbnail(
                 url = media.thumbnail,

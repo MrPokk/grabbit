@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -75,6 +76,7 @@ import com.grabbit.ui.components.Thumbnail
 import com.grabbit.ui.components.openSavedFile
 import com.grabbit.ui.components.shareSavedFile
 import com.grabbit.ui.components.showSavedFileInFolder
+import com.grabbit.ui.theme.ComponentShapes
 import com.grabbit.ui.theme.Dimens
 import kotlinx.coroutines.launch
 
@@ -102,7 +104,7 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
                     .fillMaxWidth()
                     .padding(start = Dimens.md, top = Dimens.md, end = Dimens.md, bottom = Dimens.xs)
                     .height(Dimens.iconLg),
-            shape = MaterialTheme.shapes.extraLarge,
+            shape = RoundedCornerShape(ComponentShapes.SearchExteriorCornerRadius),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
             Row(

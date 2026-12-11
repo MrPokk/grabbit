@@ -210,8 +210,8 @@ fun SectionHeader(
 ) {
     Text(
         text = text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.padding(start = Dimens.md, end = Dimens.md, top = Dimens.lg, bottom = Dimens.xxs),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.padding(start = Dimens.lg, end = Dimens.lg, top = Dimens.lg, bottom = Dimens.xs),
     )
 }
