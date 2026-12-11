@@ -21,7 +21,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,8 +35,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.grabbit.R
+import com.grabbit.ui.components.ExpressiveSwitch
 import com.grabbit.core.UiValues
 import com.grabbit.data.settings.AppSettings
+import com.grabbit.ui.components.ConnectedSegmentedGroup
 import com.grabbit.data.settings.ThemeMode
 import com.grabbit.ui.theme.Dimens
 import kotlin.math.roundToInt
@@ -85,7 +86,7 @@ internal fun SwitchRow(
             }
         }
         Spacer(Modifier.width(Dimens.sm))
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        ExpressiveSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 
@@ -101,15 +102,13 @@ internal fun <T> ChipSetting(
     Column(Modifier.padding(horizontal = Dimens.md, vertical = Dimens.sm)) {
         Text(text = title, style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.height(Dimens.xs))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.xs)) {
-            options.forEach { option ->
-                FilterChip(
-                    selected = option == selected,
-                    onClick = { onSelect(option) },
-                    label = { Text(label(option)) },
-                )
-            }
-        }
+        ConnectedSegmentedGroup(
+            options = options,
+            selected = selected,
+            onSelect = onSelect,
+            label = { option -> Text(label(option)) },
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
@@ -233,6 +232,7 @@ internal fun themeLabel(mode: ThemeMode): String =
         ThemeMode.SYSTEM -> stringResource(R.string.theme_system)
         ThemeMode.LIGHT -> stringResource(R.string.theme_light)
         ThemeMode.DARK -> stringResource(R.string.theme_dark)
+        ThemeMode.BLACK -> stringResource(R.string.theme_black)
     }
 
 @Composable

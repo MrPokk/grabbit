@@ -29,7 +29,7 @@ import javax.inject.Singleton
 
 private const val TAG = "SettingsRepository"
 
-enum class ThemeMode { SYSTEM, LIGHT, DARK }
+enum class ThemeMode { SYSTEM, LIGHT, DARK, BLACK }
 
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,

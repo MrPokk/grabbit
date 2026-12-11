@@ -3,6 +3,8 @@ package com.grabbit.ui.theme
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.SpringSpec
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
@@ -12,6 +14,48 @@ import androidx.compose.ui.unit.dp
 import com.grabbit.core.Timing
 
 object Motion {
+    // Metrolist / Material 3 Expressive spring parameters.
+    const val SpatialFastDampingRatio: Float = 0.6f
+    const val SpatialFastStiffness: Float = 800f
+    const val SpatialDefaultDampingRatio: Float = 0.8f
+    const val SpatialDefaultStiffness: Float = 380f
+    const val SpatialSlowDampingRatio: Float = 0.8f
+    const val SpatialSlowStiffness: Float = 200f
+    const val EffectsFastDampingRatio: Float = 1.0f
+    const val EffectsFastStiffness: Float = 3800f
+    const val EffectsDefaultDampingRatio: Float = 1.0f
+    const val EffectsDefaultStiffness: Float = 1600f
+    const val EffectsSlowDampingRatio: Float = 1.0f
+    const val EffectsSlowStiffness: Float = 800f
+
+    const val PopupEnterDampingRatio: Float = 0.7f
+    const val PopupEnterStiffness: Float = 500f
+    const val PopupExitDampingRatio: Float = 0.8f
+    const val PopupExitStiffness: Float = 600f
+    const val PopupScaleIn: Float = 0.85f
+    const val PopupScaleOut: Float = 0.85f
+
+    const val NavScaleIn: Float = 0.96f
+    const val NavScaleOut: Float = 0.96f
+
+    fun <T> spatialFast(): SpringSpec<T> =
+        spring(dampingRatio = SpatialFastDampingRatio, stiffness = SpatialFastStiffness)
+
+    fun <T> spatialDefault(): SpringSpec<T> =
+        spring(dampingRatio = SpatialDefaultDampingRatio, stiffness = SpatialDefaultStiffness)
+
+    fun <T> spatialSlow(): SpringSpec<T> =
+        spring(dampingRatio = SpatialSlowDampingRatio, stiffness = SpatialSlowStiffness)
+
+    fun <T> effectsFast(): SpringSpec<T> =
+        spring(dampingRatio = EffectsFastDampingRatio, stiffness = EffectsFastStiffness)
+
+    fun <T> effectsDefault(): SpringSpec<T> =
+        spring(dampingRatio = EffectsDefaultDampingRatio, stiffness = EffectsDefaultStiffness)
+
+    fun <T> effectsSlow(): SpringSpec<T> =
+        spring(dampingRatio = EffectsSlowDampingRatio, stiffness = EffectsSlowStiffness)
+
     val StandardEasing: Easing = FastOutSlowInEasing
 
     val EmphasisEasing: Easing = LinearOutSlowInEasing
@@ -42,46 +86,36 @@ object Motion {
 
     val EmptyStateMs: Int = 250
 
-    val NavSpec =
-        tween<Float>(durationMillis = NavDurationMs, easing = StandardEasing)
+    val NavSpec: SpringSpec<Float> = spatialDefault()
 
-    val NavSlideSpec =
-        tween<IntOffset>(durationMillis = NavDurationMs, easing = StandardEasing)
+    val NavSlideSpec: SpringSpec<IntOffset> = spatialDefault()
 
-    val ListItemAppearSpec =
-        tween<Float>(durationMillis = ListItemAppearMs, easing = EmphasisEasing)
+    val ListItemAppearSpec: SpringSpec<Float> = spatialDefault()
 
-    val ListItemDisappearSpec =
-        tween<Float>(durationMillis = ListItemDisappearMs, easing = StandardEasing)
+    val ListItemDisappearSpec: SpringSpec<Float> = effectsFast()
 
-    val ListItemSlideSpec =
-        tween<IntOffset>(durationMillis = ListItemAppearMs, easing = EmphasisEasing)
+    val ListItemSlideSpec: SpringSpec<IntOffset> = spatialDefault()
 
-    val ListItemDisappearSlideSpec =
-        tween<IntOffset>(durationMillis = ListItemDisappearMs, easing = StandardEasing)
+    val ListItemDisappearSlideSpec: SpringSpec<IntOffset> = spatialDefault()
 
     val ProgressChangeSpec =
         tween<Float>(durationMillis = ProgressChangeMs, easing = StandardEasing)
 
-    val StatusChangeSpec =
-        tween<Float>(durationMillis = StatusChangeMs, easing = StandardEasing)
+    val StatusChangeSpec: SpringSpec<Float> = effectsDefault()
 
-    val StatusColorSpec =
-        tween<Color>(durationMillis = StatusChangeMs, easing = StandardEasing)
+    val StatusColorSpec: SpringSpec<Color> = effectsDefault()
 
-    val PressSpec = tween<Float>(durationMillis = PressMs, easing = StandardEasing)
+    val PressSpec: SpringSpec<Float> = spatialFast()
 
-    val DialogSpec = tween<Float>(durationMillis = DialogMs, easing = EmphasisEasing)
+    val DialogSpec: SpringSpec<Float> = spatialDefault()
 
-    val BottomSheetSpec = tween<Float>(durationMillis = BottomSheetMs, easing = EmphasisEasing)
+    val BottomSheetSpec: SpringSpec<Float> = spatialDefault()
 
-    val FabSpec = tween<Float>(durationMillis = FabMs, easing = EmphasisEasing)
+    val FabSpec: SpringSpec<Float> = spatialFast()
 
-    val EmptyStateSpec =
-        tween<Float>(durationMillis = EmptyStateMs, easing = EmphasisEasing)
+    val EmptyStateSpec: SpringSpec<Float> = spatialDefault()
 
-    val EmptyStateSlideSpec =
-        tween<IntOffset>(durationMillis = EmptyStateMs, easing = EmphasisEasing)
+    val EmptyStateSlideSpec: SpringSpec<IntOffset> = spatialDefault()
 
     val PressedScale: Float = 0.96f
 
@@ -103,15 +137,11 @@ object Motion {
     val PlatformInactiveScale: Float = 0.92f
     val PlatformActiveScale: Float = 1.0f
 
-    val PlatformChangeSpec =
-        tween<Float>(durationMillis = PlatformChangeMs, easing = StandardEasing)
+    val PlatformChangeSpec: SpringSpec<Float> = effectsFast()
 
-    val PlatformColorSpec =
-        tween<Color>(durationMillis = PlatformChangeMs, easing = StandardEasing)
+    val PlatformColorSpec: SpringSpec<Color> = effectsFast()
 
-    val PlatformTransitionSpec =
-        tween<Float>(durationMillis = PlatformTransitionMs, easing = StandardEasing)
+    val PlatformTransitionSpec: SpringSpec<Float> = spatialDefault()
 
-    val PlatformResizeSpec =
-        tween<IntSize>(durationMillis = PlatformTransitionMs, easing = StandardEasing)
+    val PlatformResizeSpec: SpringSpec<IntSize> = spatialDefault()
 }
