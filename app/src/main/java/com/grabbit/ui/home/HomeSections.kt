@@ -22,7 +22,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -33,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.grabbit.R
+import com.grabbit.ui.components.ExpressiveSwitch
 import com.grabbit.core.Formatters
 import com.grabbit.core.Limits
 import com.grabbit.core.Links
@@ -460,7 +460,7 @@ internal fun MixToggleCard(
                 )
             }
             Spacer(Modifier.width(Dimens.sm))
-            Switch(checked = checked, onCheckedChange = { onToggle() })
+            ExpressiveSwitch(checked = checked, onCheckedChange = { onToggle() })
         }
     }
 }

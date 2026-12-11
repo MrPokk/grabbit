@@ -6,12 +6,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -21,9 +16,6 @@ import com.grabbit.R
 import com.grabbit.data.download.MediaType
 import com.grabbit.ui.theme.Dimens
 
-private const val MEDIA_TYPE_OPTIONS = 2
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuickDownloadControls(
     mediaType: MediaType,
@@ -32,35 +24,35 @@ fun QuickDownloadControls(
     onQuickDownload: () -> Unit,
     imageMode: Boolean = false,
 ) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        SegmentedButton(
-            selected =
-                if (imageMode) {
-                    mediaType != MediaType.AUDIO
-                } else {
-                    mediaType == MediaType.VIDEO
-                },
-            onClick = {
-                onMediaTypeChange(if (imageMode) MediaType.IMAGE else MediaType.VIDEO)
-            },
-            shape = SegmentedButtonDefaults.itemShape(index = 0, count = MEDIA_TYPE_OPTIONS),
-        ) {
-            Text(stringResource(if (imageMode) R.string.photo_image else R.string.tab_video))
+    val firstOption = if (imageMode) MediaType.IMAGE else MediaType.VIDEO
+    val selectedOption =
+        when (mediaType) {
+            MediaType.AUDIO -> MediaType.AUDIO
+            MediaType.IMAGE -> if (imageMode) MediaType.IMAGE else MediaType.VIDEO
+            MediaType.VIDEO -> if (imageMode) MediaType.IMAGE else MediaType.VIDEO
         }
-        SegmentedButton(
-            selected = mediaType == MediaType.AUDIO,
-            onClick = { onMediaTypeChange(MediaType.AUDIO) },
-            shape = SegmentedButtonDefaults.itemShape(index = 1, count = MEDIA_TYPE_OPTIONS),
-        ) {
-            Text(stringResource(if (imageMode) R.string.photo_sound else R.string.tab_audio))
-        }
-    }
+    ConnectedSegmentedGroup(
+        options = listOf(firstOption, MediaType.AUDIO),
+        selected = selectedOption,
+        onSelect = onMediaTypeChange,
+        label = { option ->
+            Text(
+                stringResource(
+                    when (option) {
+                        MediaType.AUDIO -> if (imageMode) R.string.photo_sound else R.string.tab_audio
+                        MediaType.IMAGE -> R.string.photo_image
+                        MediaType.VIDEO -> if (imageMode) R.string.photo_image else R.string.tab_video
+                    },
+                ),
+            )
+        },
+        modifier = Modifier.fillMaxWidth(),
+    )
 
     Button(
         onClick = onQuickDownload,
         enabled = enabled,
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
     ) {
         Icon(Icons.Rounded.Download, contentDescription = null)
         Spacer(Modifier.width(Dimens.xs))

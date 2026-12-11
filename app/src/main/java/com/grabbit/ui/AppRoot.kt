@@ -6,8 +6,8 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -20,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -42,7 +41,6 @@ import com.grabbit.ui.queue.QueueViewModel
 import com.grabbit.ui.settings.SettingsScreen
 import com.grabbit.ui.theme.Motion
 import kotlinx.coroutines.flow.StateFlow
-import kotlin.math.roundToInt
 
 @Composable
 fun AppRoot(
@@ -99,23 +97,21 @@ fun AppRoot(
                     .padding(contentPadding)
                     .fillMaxSize(),
         ) {
-            val density = LocalDensity.current
-            val navSlidePx = (Motion.NavSlideDp.value * density.density).roundToInt()
             val navEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
-                fadeIn(animationSpec = Motion.NavSpec) +
-                    slideInHorizontally(animationSpec = Motion.NavSlideSpec) { _ -> navSlidePx }
+                fadeIn(animationSpec = Motion.effectsFast()) +
+                    scaleIn(animationSpec = Motion.spatialFast(), initialScale = Motion.NavScaleIn)
             }
             val navExit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
-                fadeOut(animationSpec = Motion.NavSpec) +
-                    slideOutHorizontally(animationSpec = Motion.NavSlideSpec) { _ -> -navSlidePx }
+                fadeOut(animationSpec = Motion.effectsFast()) +
+                    scaleOut(animationSpec = Motion.spatialFast(), targetScale = Motion.NavScaleOut)
             }
             val navPopEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
-                fadeIn(animationSpec = Motion.NavSpec) +
-                    slideInHorizontally(animationSpec = Motion.NavSlideSpec) { _ -> -navSlidePx }
+                fadeIn(animationSpec = Motion.effectsFast()) +
+                    scaleIn(animationSpec = Motion.spatialFast(), initialScale = Motion.NavScaleOut)
             }
             val navPopExit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
-                fadeOut(animationSpec = Motion.NavSpec) +
-                    slideOutHorizontally(animationSpec = Motion.NavSlideSpec) { _ -> navSlidePx }
+                fadeOut(animationSpec = Motion.effectsFast()) +
+                    scaleOut(animationSpec = Motion.spatialFast(), targetScale = Motion.NavScaleIn)
             }
 
             NavHost(

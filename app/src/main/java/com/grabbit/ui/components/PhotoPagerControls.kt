@@ -2,7 +2,6 @@ package com.grabbit.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -74,9 +73,9 @@ fun PhotoPagerControls(
             contentColor = colorScheme.onSurface,
         )
     val dotSizeAnimationSpec =
-        tween<Dp>(durationMillis = Motion.StatusChangeMs, easing = Motion.StandardEasing)
+        Motion.spatialDefault<Dp>()
     val dotColorAnimationSpec =
-        tween<Color>(durationMillis = Motion.StatusChangeMs, easing = Motion.StandardEasing)
+        Motion.effectsDefault<Color>()
 
     Row(
         modifier = modifier,

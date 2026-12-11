@@ -31,7 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
+import com.grabbit.ui.components.ExpressiveSwitch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -49,6 +49,7 @@ import androidx.compose.ui.res.stringResource
 import com.grabbit.R
 import com.grabbit.core.AppLog
 import com.grabbit.core.UiValues
+import com.grabbit.ui.components.ConnectedSegmentedGroup
 import com.grabbit.data.download.DownloadOptions
 import com.grabbit.data.download.MediaType
 import com.grabbit.data.settings.AppSettings
@@ -153,22 +154,19 @@ fun FormatSheet(
                     )
                     FileNameSection(fileName = fileName, onFileNameChange = { fileName = it })
                 } else {
-                    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.xs)) {
-                        FilterChip(
-                            selected = mediaType == MediaType.VIDEO,
-                            onClick = {
-                                mediaType = MediaType.VIDEO
-                            },
-                            label = { Text(stringResource(R.string.tab_video)) },
-                        )
-                        FilterChip(
-                            selected = mediaType == MediaType.AUDIO,
-                            onClick = {
-                                mediaType = MediaType.AUDIO
-                            },
-                            label = { Text(stringResource(R.string.tab_audio)) },
-                        )
-                    }
+                    ConnectedSegmentedGroup(
+                        options = listOf(MediaType.VIDEO, MediaType.AUDIO),
+                        selected = mediaType,
+                        onSelect = { mediaType = it },
+                        label = { option ->
+                            Text(
+                                stringResource(
+                                    if (option == MediaType.VIDEO) R.string.tab_video else R.string.tab_audio,
+                                ),
+                            )
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
 
                     if (mediaType == MediaType.VIDEO) {
                         Label(stringResource(R.string.label_resolution))
@@ -435,6 +433,6 @@ private fun ToggleRow(
     ) {
         Text(text = title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(Dimens.sm))
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        ExpressiveSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }

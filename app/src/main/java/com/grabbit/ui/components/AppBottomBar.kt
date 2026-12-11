@@ -1,9 +1,9 @@
 package com.grabbit.ui.components
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -32,10 +32,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.grabbit.R
-import com.grabbit.core.Timing
 import com.grabbit.core.UiValues
 import com.grabbit.ui.Routes
 import com.grabbit.ui.theme.Dimens
+import com.grabbit.ui.theme.Motion
 
 private val FabOffset = -Dimens.sm
 private val FabSize = Dimens.iconLg + Dimens.sm
@@ -54,8 +54,8 @@ fun AppBottomBar(
     val downloadSelected = currentRoute == Routes.DOWNLOAD
     val historySelected = currentRoute == Routes.HISTORY
     val settingsSelected = currentRoute == Routes.SETTINGS
-    val colorAnimationSpec = tween<Color>(Timing.NAV_ANIMATION_DURATION_MS)
-    val scaleAnimationSpec = tween<Float>(Timing.NAV_ANIMATION_DURATION_MS)
+    val colorAnimationSpec = Motion.effectsDefault<Color>()
+    val scaleAnimationSpec = Motion.spatialFast<Float>()
     val downloadContainer by
         animateColorAsState(
             targetValue =
@@ -89,7 +89,7 @@ fun AppBottomBar(
     val cradleSize by
         animateDpAsState(
             targetValue = if (downloadSelected) FabSize + Dimens.sm * 2 else FabSize + Dimens.sm,
-            animationSpec = tween(Timing.NAV_ANIMATION_DURATION_MS),
+            animationSpec = Motion.spatialDefault(),
             label = "cradleSize",
         )
     val cradleLayerSize = cradleSize + Dimens.gooTransitionRadius + Dimens.gooTransitionRadius

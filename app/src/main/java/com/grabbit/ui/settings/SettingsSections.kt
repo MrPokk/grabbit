@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -21,6 +22,7 @@ import com.grabbit.core.UiValues
 import com.grabbit.data.extract.ExtractionEnginePreference
 import com.grabbit.data.settings.AppSettings
 import com.grabbit.data.settings.ThemeMode
+import com.grabbit.ui.components.ConnectedSegmentedGroup
 import com.grabbit.ui.theme.Dimens
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -36,15 +38,13 @@ internal fun AppearanceSection(
                 style = MaterialTheme.typography.bodyLarge,
             )
             Spacer(Modifier.height(Dimens.xs))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.xs)) {
-                ThemeMode.entries.forEach { mode ->
-                    FilterChip(
-                        selected = settings.themeMode == mode,
-                        onClick = { viewModel.setTheme(mode) },
-                        label = { Text(themeLabel(mode)) },
-                    )
-                }
-            }
+            ConnectedSegmentedGroup(
+                options = ThemeMode.entries.toList(),
+                selected = settings.themeMode,
+                onSelect = viewModel::setTheme,
+                label = { mode -> Text(themeLabel(mode)) },
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
         HorizontalDivider()
         SwitchRow(

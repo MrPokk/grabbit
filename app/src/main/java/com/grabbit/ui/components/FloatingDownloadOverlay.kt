@@ -6,7 +6,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -34,11 +33,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import com.grabbit.core.Timing
 import com.grabbit.core.UiValues
 import com.grabbit.data.download.QueueSummary
 import com.grabbit.ui.queue.QueueViewModel
 import com.grabbit.ui.theme.Dimens
+import com.grabbit.ui.theme.Motion
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -77,7 +76,7 @@ fun FloatingDownloadOverlay(
     // Fades the goo blob out when the queue panel opens so the solid circle under the scrim stops peeking out.
     val blobPresence by animateFloatAsState(
         targetValue = if (state.expanded) 0f else 1f,
-        animationSpec = tween(Timing.QUEUE_PANEL_ANIMATION_DURATION_MS),
+        animationSpec = Motion.effectsDefault(),
         label = "blobPresence",
     )
 
@@ -253,13 +252,13 @@ private suspend fun snapToDock(
         launch {
             horizontalPosition.animateTo(
                 bounds.dockedLeft(edge),
-                animationSpec = tween(Timing.FLOATING_SNAP_DURATION_MS),
+                animationSpec = Motion.spatialDefault(),
             )
         }
         launch {
             verticalPosition.animateTo(
                 bounds.topFor(fraction),
-                animationSpec = tween(Timing.FLOATING_SNAP_DURATION_MS),
+                animationSpec = Motion.spatialDefault(),
             )
         }
     }

@@ -1,7 +1,6 @@
 package com.grabbit.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -23,11 +22,11 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import com.grabbit.R
-import com.grabbit.core.Timing
 import com.grabbit.core.UiValues
 import com.grabbit.ui.queue.QueueScreen
 import com.grabbit.ui.queue.QueueViewModel
 import com.grabbit.ui.theme.Dimens
+import com.grabbit.ui.theme.Motion
 
 @Composable
 fun DownloadQueuePanel(
@@ -38,8 +37,8 @@ fun DownloadQueuePanel(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val fadeSpec = tween<Float>(Timing.QUEUE_PANEL_ANIMATION_DURATION_MS)
-    val slideSpec = tween<IntOffset>(Timing.QUEUE_PANEL_ANIMATION_DURATION_MS)
+    val fadeSpec = Motion.effectsDefault<Float>()
+    val slideSpec = Motion.spatialDefault<IntOffset>()
     val collapseLabel = stringResource(R.string.action_collapse)
     Box(modifier) {
         AnimatedVisibility(
