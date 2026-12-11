@@ -1,10 +1,8 @@
 package com.grabbit.ui.settings
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,7 +14,6 @@ import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -35,11 +32,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.grabbit.R
-import com.grabbit.ui.components.ExpressiveSwitch
 import com.grabbit.core.UiValues
 import com.grabbit.data.settings.AppSettings
-import com.grabbit.ui.components.ConnectedSegmentedGroup
 import com.grabbit.data.settings.ThemeMode
+import com.grabbit.ui.components.ConnectedSegmentedGroup
+import com.grabbit.ui.components.ExpressiveSwitch
 import com.grabbit.ui.theme.Dimens
 import kotlin.math.roundToInt
 

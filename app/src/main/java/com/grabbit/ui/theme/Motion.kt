@@ -15,28 +15,28 @@ import com.grabbit.core.Timing
 
 object Motion {
     // Metrolist / Material 3 Expressive spring parameters.
-    const val SpatialFastDampingRatio: Float = 0.6f
-    const val SpatialFastStiffness: Float = 800f
-    const val SpatialDefaultDampingRatio: Float = 0.8f
-    const val SpatialDefaultStiffness: Float = 380f
-    const val SpatialSlowDampingRatio: Float = 0.8f
-    const val SpatialSlowStiffness: Float = 200f
-    const val EffectsFastDampingRatio: Float = 1.0f
-    const val EffectsFastStiffness: Float = 3800f
-    const val EffectsDefaultDampingRatio: Float = 1.0f
-    const val EffectsDefaultStiffness: Float = 1600f
-    const val EffectsSlowDampingRatio: Float = 1.0f
-    const val EffectsSlowStiffness: Float = 800f
+    val SpatialFastDampingRatio: Float = 0.6f
+    val SpatialFastStiffness: Float = 800f
+    val SpatialDefaultDampingRatio: Float = 0.8f
+    val SpatialDefaultStiffness: Float = 380f
+    val SpatialSlowDampingRatio: Float = 0.8f
+    val SpatialSlowStiffness: Float = 200f
+    val EffectsFastDampingRatio: Float = 1.0f
+    val EffectsFastStiffness: Float = 3800f
+    val EffectsDefaultDampingRatio: Float = 1.0f
+    val EffectsDefaultStiffness: Float = 1600f
+    val EffectsSlowDampingRatio: Float = 1.0f
+    val EffectsSlowStiffness: Float = 800f
 
-    const val PopupEnterDampingRatio: Float = 0.7f
-    const val PopupEnterStiffness: Float = 500f
-    const val PopupExitDampingRatio: Float = 0.8f
-    const val PopupExitStiffness: Float = 600f
-    const val PopupScaleIn: Float = 0.85f
-    const val PopupScaleOut: Float = 0.85f
+    val PopupEnterDampingRatio: Float = 0.7f
+    val PopupEnterStiffness: Float = 500f
+    val PopupExitDampingRatio: Float = 0.8f
+    val PopupExitStiffness: Float = 600f
+    val PopupScaleIn: Float = 0.85f
+    val PopupScaleOut: Float = 0.85f
 
-    const val NavScaleIn: Float = 0.96f
-    const val NavScaleOut: Float = 0.96f
+    val NavScaleIn: Float = 0.96f
+    val NavScaleOut: Float = 0.96f
 
     fun <T> spatialFast(): SpringSpec<T> =
         spring(dampingRatio = SpatialFastDampingRatio, stiffness = SpatialFastStiffness)

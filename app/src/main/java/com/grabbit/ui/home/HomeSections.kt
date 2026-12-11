@@ -32,7 +32,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.grabbit.R
-import com.grabbit.ui.components.ExpressiveSwitch
 import com.grabbit.core.Formatters
 import com.grabbit.core.Limits
 import com.grabbit.core.Links
@@ -44,6 +43,7 @@ import com.grabbit.data.settings.AppSettings
 import com.grabbit.data.ytdlp.FetchedMedia
 import com.grabbit.ui.components.EmptyState
 import com.grabbit.ui.components.ErrorCard
+import com.grabbit.ui.components.ExpressiveSwitch
 import com.grabbit.ui.components.ListItemTransition
 import com.grabbit.ui.components.QuickDownloadControls
 import com.grabbit.ui.components.Thumbnail

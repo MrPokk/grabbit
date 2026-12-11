@@ -31,7 +31,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import com.grabbit.ui.components.ExpressiveSwitch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -49,13 +48,14 @@ import androidx.compose.ui.res.stringResource
 import com.grabbit.R
 import com.grabbit.core.AppLog
 import com.grabbit.core.UiValues
-import com.grabbit.ui.components.ConnectedSegmentedGroup
 import com.grabbit.data.download.DownloadOptions
 import com.grabbit.data.download.MediaType
 import com.grabbit.data.settings.AppSettings
 import com.grabbit.data.settings.toDownloadOptions
 import com.grabbit.data.ytdlp.FetchedMedia
 import com.grabbit.data.ytdlp.availableHeights
+import com.grabbit.ui.components.ConnectedSegmentedGroup
+import com.grabbit.ui.components.ExpressiveSwitch
 import com.grabbit.ui.theme.ComponentShapes
 import com.grabbit.ui.theme.Dimens
 
@@ -160,18 +160,9 @@ fun FormatSheet(
                     )
                     FileNameSection(fileName = fileName, onFileNameChange = { fileName = it })
                 } else {
-                    ConnectedSegmentedGroup(
-                        options = listOf(MediaType.VIDEO, MediaType.AUDIO),
-                        selected = mediaType,
-                        onSelect = { mediaType = it },
-                        label = { option ->
-                            Text(
-                                stringResource(
-                                    if (option == MediaType.VIDEO) R.string.tab_video else R.string.tab_audio,
-                                ),
-                            )
-                        },
-                        modifier = Modifier.fillMaxWidth(),
+                    MediaTypeToggle(
+                        mediaType = mediaType,
+                        onChange = { mediaType = it },
                     )
 
                     if (mediaType == MediaType.VIDEO) {
@@ -332,6 +323,26 @@ private fun folderFullPath(uri: Uri?): String? {
             "/storage/$volume"
         }
     return "$root/$relative"
+}
+
+@Composable
+private fun MediaTypeToggle(
+    mediaType: MediaType,
+    onChange: (MediaType) -> Unit,
+) {
+    ConnectedSegmentedGroup(
+        options = listOf(MediaType.VIDEO, MediaType.AUDIO),
+        selected = mediaType,
+        onSelect = onChange,
+        label = { option ->
+            Text(
+                stringResource(
+                    if (option == MediaType.VIDEO) R.string.tab_video else R.string.tab_audio,
+                ),
+            )
+        },
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @Composable
