@@ -142,4 +142,6 @@ internal fun FetchedMedia.toSearchResults(platform: MediaPlatform): List<MediaSe
                     uploader = uploader,
                 )
             }
+
+        is FetchedMedia.PhotoPost -> emptyList()
     }

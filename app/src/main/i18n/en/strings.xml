@@ -69,10 +69,9 @@
     <string name="error_network">Network error. Check your connection and try again.</string>
     <string name="error_no_space">Not enough free space.</string>
     <string name="error_outdated">yt-dlp may be out of date. Update it in Settings and try again.</string>
+    <string name="error_photo_post">Could not read this photo post. Try again.</string>
     <string name="error_private">This video is private. Import cookies in Settings to access it.</string>
     <string name="error_removed">The video was removed or the link is wrong.</string>
-    <string name="tiktok_verification_title">Complete verification</string>
-    <string name="tiktok_verification_done">Done</string>
     <string name="error_search_failed">Search failed. Check your connection and try again.</string>
     <string name="error_storage">Not enough space, or the folder is not writable.</string>
     <string name="error_title">Something went wrong</string>
@@ -123,6 +122,14 @@
     <string name="notif_current_file_progress">%1$d of %2$d</string>
     <string name="notif_overall_progress">Overall progress: %1$d%%</string>
     <string name="option_best">Best</string>
+    <plurals name="photo_count">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
+    <string name="photo_download_sound">Download sound</string>
+    <string name="photo_gallery_position">%1$d / %2$d</string>
+    <string name="photo_image">Image</string>
+    <string name="photo_sound">Sound</string>
     <string name="platform_instagram" translatable="false">Instagram</string>
     <string name="platform_tiktok" translatable="false">TikTok</string>
     <string name="platform_youtube" translatable="false">YouTube</string>

@@ -6,6 +6,7 @@ import com.grabbit.core.FetchTrace
 import com.grabbit.core.Links
 import com.grabbit.data.newpipe.NewPipeEngine
 import com.grabbit.data.settings.SettingsRepository
+import com.grabbit.data.tiktok.TikTokPhotoPostExtractor
 import com.grabbit.data.ytdlp.DownloadCancelledException
 import com.grabbit.data.ytdlp.DownloadException
 import com.grabbit.data.ytdlp.DownloadSpec
@@ -20,6 +21,7 @@ import javax.inject.Singleton
 
 private const val TAG = "EngineRouter"
 private const val MUSIC_YOUTUBE_HOST = "music.youtube.com"
+private const val PHOTO_ENGINE = "tiktok-photo"
 
 /** Pure routing + fallback policy, unit-tested without Android. */
 object EngineRouting {
@@ -44,6 +46,7 @@ object EngineRouting {
         when (media) {
             is FetchedMedia.Single -> media.info.formats.any { it.isVideo || it.isAudio }
             is FetchedMedia.Collection -> true
+            is FetchedMedia.PhotoPost -> media.images.isNotEmpty()
         }
 }
 
@@ -62,13 +65,15 @@ class EngineRouter
         private val ytDlp: ExtractionEngine,
         private val newPipe: ExtractionEngine,
         private val preferenceProvider: suspend () -> ExtractionEnginePreference,
+        private val photoPosts: TikTokPhotoPostExtractor? = null,
     ) {
         @Inject
         constructor(
             ytDlp: YtDlpEngine,
             newPipe: NewPipeEngine,
             settings: SettingsRepository,
-        ) : this(ytDlp, newPipe, { settings.current().extractionEngine })
+            photoPosts: TikTokPhotoPostExtractor,
+        ) : this(ytDlp, newPipe, { settings.current().extractionEngine }, photoPosts)
 
         suspend fun engineFor(url: String): ExtractionEngine =
             if (kindFor(url) == EngineKind.NEWPIPE) newPipe else ytDlp
@@ -89,6 +94,10 @@ class EngineRouter
             trace: FetchTrace? = null,
         ): FetchedMedia {
             val normalizedUrl = Links.normalize(url)
+            photoPosts?.fetch(normalizedUrl)?.let { photo ->
+                logPhotoPost(normalizedUrl, trace)
+                return photo
+            }
             val kind = kindFor(normalizedUrl)
             if (kind != EngineKind.NEWPIPE) {
                 return ytDlp.fetch(normalizedUrl, loadMixAsPlaylist, processId, bypassCache, trace)
@@ -173,6 +182,14 @@ class EngineRouter
             val file = ytDlp.download(spec, onProgress)
             AppLog.d(TAG) { "download engine=${EngineKind.YTDLP.logName} url=${spec.url}" }
             return file
+        }
+
+        private fun logPhotoPost(
+            url: String,
+            trace: FetchTrace?,
+        ) {
+            trace?.setEngine(PHOTO_ENGINE)
+            AppLog.d(TAG) { "fetch engine=$PHOTO_ENGINE url=$url" }
         }
 
         private fun logEngine(

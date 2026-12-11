@@ -2,6 +2,8 @@ package com.grabbit.core
 
 private const val QUERY_PARAM_PARTS = 2
 
+private val TIKTOK_PHOTO_ID = Regex("""/photo/(\d+)""")
+
 object Links {
     private val urlRegex = Regex("""https?://[^\s<>"']+""")
 
@@ -36,6 +38,15 @@ object Links {
     fun isTikTok(url: String): Boolean {
         val host = host(url)
         return host == "tiktok.com" || host.endsWith(".tiktok.com")
+    }
+
+    /** Short share links (vt./vm.) hide the final post type until the redirect is followed. */
+    fun isTikTokShortLink(url: String): Boolean = host(url) == "vt.tiktok.com" || host(url) == "vm.tiktok.com"
+
+    /** Item id from a TikTok photo post URL (`/@user/photo/<id>`), or null for video or non-TikTok links. */
+    fun tiktokPhotoId(url: String): String? {
+        if (!isTikTok(url)) return null
+        return TIKTOK_PHOTO_ID.find(url)?.groupValues?.get(1)
     }
 
     /** YouTube video id from a watch/short/embed/live URL, or null when the URL carries none. */

@@ -31,7 +31,30 @@ sealed interface FetchedMedia {
         val items: List<PlaylistItem>,
         val truncated: Boolean,
     ) : FetchedMedia
+
+    /** A TikTok photo post: images plus the sound that plays with them, both direct CDN URLs. */
+    @Serializable
+    data class PhotoPost(
+        override val title: String,
+        override val uploader: String?,
+        override val thumbnail: String?,
+        override val sourceUrl: String,
+        val images: List<PhotoImage>,
+        val music: PhotoMusic?,
+    ) : FetchedMedia
 }
+
+@Serializable
+data class PhotoImage(
+    val url: String,
+)
+
+@Serializable
+data class PhotoMusic(
+    val title: String,
+    val url: String,
+    val durationSeconds: Long = 0L,
+)
 
 @Serializable
 data class MediaInfo(

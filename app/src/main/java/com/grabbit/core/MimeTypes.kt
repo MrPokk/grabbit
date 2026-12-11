@@ -17,6 +17,13 @@ private val EXTENSION_TO_MIME: Map<String, String> =
         "flac" to "audio/flac",
         "wav" to "audio/wav",
         "aac" to "audio/aac",
+        "jpeg" to "image/jpeg",
+        "jpg" to "image/jpeg",
+        "png" to "image/png",
+        "webp" to "image/webp",
+        "heic" to "image/heic",
+        "heif" to "image/heif",
+        "gif" to "image/gif",
         "srt" to "application/x-subrip",
         "vtt" to "text/vtt",
     )

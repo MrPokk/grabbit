@@ -71,10 +71,9 @@
     <string name="error_network">Ошибка сети. Проверьте подключение и повторите.</string>
     <string name="error_no_space">Недостаточно свободного места.</string>
     <string name="error_outdated">Возможно, yt-dlp устарел. Обновите его в настройках и повторите.</string>
+    <string name="error_photo_post">Не удалось прочитать этот фото-пост. Попробуйте снова.</string>
     <string name="error_private">Это приватное видео. Импортируйте cookies в настройках.</string>
     <string name="error_removed">Видео удалено или ссылка неверна.</string>
-    <string name="tiktok_verification_title">Пройдите проверку</string>
-    <string name="tiktok_verification_done">Готово</string>
     <string name="error_search_failed">Поиск не удался. Проверьте соединение и попробуйте снова.</string>
     <string name="error_storage">Не хватает места или папка недоступна для записи.</string>
     <string name="error_title">Что-то пошло не так</string>
@@ -131,6 +130,16 @@
     <string name="notif_current_file_progress">%1$d из %2$d</string>
     <string name="notif_overall_progress">Общий прогресс: %1$d%%</string>
     <string name="option_best">Лучшее</string>
+    <plurals name="photo_count">
+        <item quantity="one">%1$d фото</item>
+        <item quantity="few">%1$d фото</item>
+        <item quantity="many">%1$d фото</item>
+        <item quantity="other">%1$d фото</item>
+    </plurals>
+    <string name="photo_download_sound">Скачать звук</string>
+    <string name="photo_gallery_position">%1$d / %2$d</string>
+    <string name="photo_image">Изображение</string>
+    <string name="photo_sound">Звук</string>
     <string name="platform_instagram" translatable="false">Instagram</string>
     <string name="platform_tiktok" translatable="false">TikTok</string>
     <string name="platform_youtube" translatable="false">YouTube</string>

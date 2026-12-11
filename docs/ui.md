@@ -16,7 +16,7 @@ Compose Material 3, one activity, a flat navigation graph and a shared theme. Sc
 | --- | --- |
 | Download / home | `ui/home/HomeScreen.kt`, `HomeSections.kt`, `HomeCards.kt`, `HomeSearch.kt`, `FormatSheet.kt`, `PlatformSelector.kt`, `HomeActions.kt`, `HomeViewModel.kt` |
 | Queue | `ui/queue/QueueScreen.kt`, `QueueSections.kt`, `QueueViewModel.kt` |
-| History | `ui/history/HistoryScreen.kt`, `HistoryViewModel.kt` |
+| History | `ui/history/HistoryScreen.kt`, `HistoryViewModel.kt`, `HistoryListEntry.kt` |
 | Settings | `ui/settings/SettingsScreen.kt`, `SettingsSections.kt`, `SettingsMoreSections.kt`, `SettingsWidgets.kt`, `AppUpdateCard.kt`, `AppUpdateViewModel.kt`, `SettingsViewModel.kt` |
 | Convert | `ui/convert/ConvertScreen.kt`, `ConvertSections.kt`, `ConvertViewModel.kt` |
 

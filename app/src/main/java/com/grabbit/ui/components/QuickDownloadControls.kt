@@ -30,21 +30,29 @@ fun QuickDownloadControls(
     enabled: Boolean,
     onMediaTypeChange: (MediaType) -> Unit,
     onQuickDownload: () -> Unit,
+    imageMode: Boolean = false,
 ) {
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         SegmentedButton(
-            selected = mediaType == MediaType.VIDEO,
-            onClick = { onMediaTypeChange(MediaType.VIDEO) },
+            selected =
+                if (imageMode) {
+                    mediaType != MediaType.AUDIO
+                } else {
+                    mediaType == MediaType.VIDEO
+                },
+            onClick = {
+                onMediaTypeChange(if (imageMode) MediaType.IMAGE else MediaType.VIDEO)
+            },
             shape = SegmentedButtonDefaults.itemShape(index = 0, count = MEDIA_TYPE_OPTIONS),
         ) {
-            Text(stringResource(R.string.tab_video))
+            Text(stringResource(if (imageMode) R.string.photo_image else R.string.tab_video))
         }
         SegmentedButton(
             selected = mediaType == MediaType.AUDIO,
             onClick = { onMediaTypeChange(MediaType.AUDIO) },
             shape = SegmentedButtonDefaults.itemShape(index = 1, count = MEDIA_TYPE_OPTIONS),
         ) {
-            Text(stringResource(R.string.tab_audio))
+            Text(stringResource(if (imageMode) R.string.photo_sound else R.string.tab_audio))
         }
     }
 

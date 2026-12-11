@@ -5,7 +5,7 @@ import com.grabbit.core.Defaults
 import kotlinx.serialization.Serializable
 
 @Serializable
-enum class MediaType { VIDEO, AUDIO }
+enum class MediaType { VIDEO, AUDIO, IMAGE }
 
 @Serializable
 enum class ConvertFormat(
@@ -51,11 +51,18 @@ data class DownloadOptions(
     val sponsorBlock: Boolean = false,
     val saveFolderUri: String? = null,
     val fileName: String? = null,
+    /** Download the URL as a plain file (e.g. a photo-post image or sound); skip yt-dlp. */
+    val direct: Boolean = false,
+    /** Photo posts only: also save the post sound alongside the images. */
+    val includePhotoMusic: Boolean = true,
+    /** Groups files that came from one download (e.g. a photo post) in history. */
+    val historyGroupId: String? = null,
 ) {
     val formatLabel: String
         get() =
             when (mediaType) {
-                MediaType.AUDIO -> "${audioFormat.uppercase()} · $audioBitrate kbps"
+                MediaType.AUDIO -> if (direct) "Sound" else "${audioFormat.uppercase()} · $audioBitrate kbps"
+                MediaType.IMAGE -> "Image"
                 MediaType.VIDEO -> {
                     val heightLabel = if (maxHeight > 0) "$maxHeight p" else "Best"
                     "$heightLabel · ${container.uppercase()}"

@@ -9,6 +9,7 @@ import com.grabbit.core.AppLog
 import com.grabbit.core.Defaults
 import com.grabbit.core.ErrorMapper
 import com.grabbit.core.ErrorSignals
+import com.grabbit.core.FileName
 import com.grabbit.core.Formatting
 import com.grabbit.core.Limits
 import com.grabbit.core.MimeTypes
@@ -67,6 +68,7 @@ class DownloadEngine
         private val deleter: SavedFileDeleter,
         private val ffmpeg: FfmpegRunner,
         private val stores: DownloadStores,
+        private val direct: DirectFileDownloader,
     ) {
         private val historyDao get() = stores.historyDao
         private val infoCache get() = stores.infoCache
@@ -222,6 +224,10 @@ class DownloadEngine
         private suspend fun runTask(id: String) {
             val task = find(id) ?: return
             if (task.status != TaskStatus.PREPARING) return
+            if (task.options.direct) {
+                runDirectTask(id, task)
+                return
+            }
             val options = task.options
             val workDir = File(context.cacheDir, "downloads/$id").apply { mkdirs() }
             val marker = File(workDir, "output.path").apply { delete() }
@@ -237,53 +243,112 @@ class DownloadEngine
                     return
                 }
 
-                update(id) { it.idle().copy(status = TaskStatus.SAVING, progress = 1f) }
-                saving.add(id)
-                try {
-                    val saved =
-                        saver.save(
-                            source = output,
-                            mediaType = options.mediaType,
-                            mimeType = MimeTypes.forExt(output.extension),
-                            displayName =
-                                options.fileName
-                                    ?.takeIf { it.isNotBlank() }
-                                    ?.let { "$it.${output.extension}" }
-                                    ?: output.name,
-                            customFolder = spec.saveFolderUri?.toUri(),
-                        )
-                    output.delete()
-                    if (find(id)?.status != TaskStatus.SAVING) {
-                        deleter.delete(saved.uri.toString())
-                        return
-                    }
-
-                    historyDao.insert(task.toHistory(saved))
-                    var completed = false
-                    update(id) {
-                        if (it.status != TaskStatus.SAVING) {
-                            it
-                        } else {
-                            completed = true
-                            it.idle().copy(
-                                status = TaskStatus.COMPLETED,
-                                progress = 1f,
-                                savedUri = saved.uri.toString(),
-                                fileName = saved.displayName,
-                                sizeBytes = saved.sizeBytes,
-                            )
-                        }
-                    }
-                    if (!completed) {
-                        historyDao.deleteByUri(saved.uri.toString())
-                        deleter.delete(saved.uri.toString())
-                    }
-                } finally {
-                    saving.remove(id)
-                }
+                saveAndRecord(
+                    id = id,
+                    task = task,
+                    output = output,
+                    displayName =
+                        options.fileName
+                            ?.takeIf { it.isNotBlank() }
+                            ?.let { "$it.${output.extension}" }
+                            ?: output.name,
+                    customFolder = spec.saveFolderUri?.toUri(),
+                )
             } finally {
                 if (find(id)?.status != TaskStatus.PAUSED) workDir.deleteRecursively()
                 marker.delete()
+            }
+        }
+
+        /** Plain-file download (e.g. a photo-post image or sound); no engine, no conversion. */
+        private suspend fun runDirectTask(
+            id: String,
+            task: DownloadTask,
+        ) {
+            val options = task.options
+            val workDir = File(context.cacheDir, "downloads/$id").apply { mkdirs() }
+            try {
+                update(id) { it.copy(status = TaskStatus.DOWNLOADING) }
+                val output =
+                    direct.download(
+                        url = task.request.url,
+                        targetDir = workDir,
+                        baseName = "download",
+                        fallbackExt = if (options.mediaType == MediaType.IMAGE) "jpeg" else "mp3",
+                        onProgress = { progress, eta, line -> onProgress(id, progress, eta, line) },
+                    )
+                if (find(id)?.status != TaskStatus.DOWNLOADING) {
+                    output.delete()
+                    return
+                }
+
+                val app = settings.current()
+                val customFolderUri =
+                    options.saveFolderUri?.takeIf { it.isNotBlank() }
+                        ?: app.customFolderUri?.takeIf { it.isNotBlank() }
+                saveAndRecord(
+                    id = id,
+                    task = task,
+                    output = output,
+                    displayName =
+                        options.fileName?.takeIf { it.isNotBlank() }?.let { "$it.${output.extension}" }
+                            ?: "${FileName.sanitize(
+                                task.title.ifBlank { FileName.FALLBACK_NAME },
+                            )}.${output.extension}",
+                    customFolder = customFolderUri?.toUri(),
+                )
+            } finally {
+                if (find(id)?.status != TaskStatus.PAUSED) workDir.deleteRecursively()
+            }
+        }
+
+        private suspend fun saveAndRecord(
+            id: String,
+            task: DownloadTask,
+            output: File,
+            displayName: String,
+            customFolder: android.net.Uri?,
+        ) {
+            val options = task.options
+            update(id) { it.idle().copy(status = TaskStatus.SAVING, progress = 1f) }
+            saving.add(id)
+            try {
+                val saved =
+                    saver.save(
+                        source = output,
+                        mediaType = options.mediaType,
+                        mimeType = MimeTypes.forExt(output.extension),
+                        displayName = displayName,
+                        customFolder = customFolder,
+                    )
+                output.delete()
+                if (find(id)?.status != TaskStatus.SAVING) {
+                    deleter.delete(saved.uri.toString())
+                    return
+                }
+
+                historyDao.insert(task.toHistory(saved))
+                var completed = false
+                update(id) {
+                    if (it.status != TaskStatus.SAVING) {
+                        it
+                    } else {
+                        completed = true
+                        it.idle().copy(
+                            status = TaskStatus.COMPLETED,
+                            progress = 1f,
+                            savedUri = saved.uri.toString(),
+                            fileName = saved.displayName,
+                            sizeBytes = saved.sizeBytes,
+                        )
+                    }
+                }
+                if (!completed) {
+                    historyDao.deleteByUri(saved.uri.toString())
+                    deleter.delete(saved.uri.toString())
+                }
+            } finally {
+                saving.remove(id)
             }
         }
 

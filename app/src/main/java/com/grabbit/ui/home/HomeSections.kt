@@ -114,6 +114,21 @@ internal fun LazyListScope.homeMediaContent(
             }
         }
 
+        is FetchedMedia.PhotoPost -> {
+            item(key = "photo") {
+                ListItemTransition {
+                    PhotoPostCard(
+                        media = media,
+                        settings = settings,
+                        engineUsed = state.engineUsed,
+                        onChooseFormat = viewModel::openSheet,
+                        onQuickDownload = viewModel::quickDownload,
+                        onMediaTypeChange = viewModel::setQuickMediaType,
+                    )
+                }
+            }
+        }
+
         is FetchedMedia.Collection -> {
             item(key = "collection") {
                 ListItemTransition {
@@ -232,6 +247,70 @@ internal fun LinkPreviewCard(
                         text = stringResource(R.string.preview_loading_formats),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun PhotoPostCard(
+    media: FetchedMedia.PhotoPost,
+    settings: AppSettings,
+    engineUsed: String? = null,
+    onChooseFormat: () -> Unit,
+    onQuickDownload: () -> Unit,
+    onMediaTypeChange: (MediaType) -> Unit,
+) {
+    Card(Modifier.fillMaxWidth()) {
+        Column {
+            Thumbnail(
+                url = media.thumbnail,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(UiValues.THUMBNAIL_ASPECT_RATIO),
+                shape = MaterialTheme.shapes.extraSmall,
+            )
+            Column(Modifier.padding(Dimens.md), verticalArrangement = Arrangement.spacedBy(Dimens.xs)) {
+                Text(
+                    text = media.title,
+                    style = MaterialTheme.typography.titleLarge,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = media.uploader ?: stringResource(R.string.unknown_channel),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(Dimens.xs)) {
+                    PreviewMetaText(
+                        pluralStringResource(
+                            R.plurals.photo_count,
+                            media.images.size,
+                            media.images.size,
+                        ),
+                    )
+                    engineUsed?.let { name ->
+                        PreviewMetaText(text = name)
+                    }
+                }
+                QuickDownloadControls(
+                    mediaType = settings.quickMediaType,
+                    enabled = true,
+                    onMediaTypeChange = onMediaTypeChange,
+                    onQuickDownload = onQuickDownload,
+                    imageMode = true,
+                )
+                OutlinedButton(onClick = onChooseFormat, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Rounded.Download, contentDescription = null)
+                    Spacer(Modifier.width(Dimens.xs))
+                    Text(
+                        text = stringResource(R.string.action_choose_format),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }

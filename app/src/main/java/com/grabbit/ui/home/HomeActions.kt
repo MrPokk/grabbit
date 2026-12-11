@@ -61,7 +61,20 @@ internal fun HomeViewModel.setQuickMediaType(type: MediaType) {
 internal fun HomeViewModel.quickDownload() {
     val media = state.value.media ?: return
     val settings = settings.value
-    startDownload(settings.toDownloadOptions(settings.quickMediaType, media.availableHeights()))
+    val quickMediaType = settings.quickMediaType
+    val options = settings.toDownloadOptions(quickMediaType, media.availableHeights())
+    if (media !is FetchedMedia.PhotoPost) {
+        startDownload(options)
+        return
+    }
+
+    val soundOnly = quickMediaType == MediaType.AUDIO
+    startDownload(
+        options.copy(
+            mediaType = if (soundOnly) MediaType.AUDIO else MediaType.IMAGE,
+            includePhotoMusic = soundOnly,
+        ),
+    )
 }
 
 internal fun HomeViewModel.startDownload(options: DownloadOptions) {
@@ -99,6 +112,8 @@ internal fun HomeViewModel.startDownload(options: DownloadOptions) {
                             playlistIndex = item.index,
                         )
                     }
+
+            is FetchedMedia.PhotoPost -> photoPostRequests(media, options)
         }
 
     if (requests.isEmpty()) return
@@ -107,4 +122,61 @@ internal fun HomeViewModel.startDownload(options: DownloadOptions) {
     trace = null
     resetPreviewReports()
     replaceState(UiState())
+}
+
+private const val PHOTO_SEQUENCE_PAD_WIDTH = 2
+
+/** One direct-download task per image, plus one for the post sound when requested. */
+private fun photoPostRequests(
+    media: FetchedMedia.PhotoPost,
+    options: DownloadOptions,
+): List<DownloadRequest> {
+    if (media.images.isEmpty()) return emptyList()
+    val baseName = options.fileName?.takeIf { it.isNotBlank() } ?: media.title.ifBlank { "photo-post" }
+    val site = Links.host(media.sourceUrl).ifBlank { null }
+    val historyGroupId = "photo-${java.util.UUID.randomUUID()}"
+    val photoOptions =
+        options.copy(
+            mediaType = MediaType.IMAGE,
+            direct = true,
+            maxHeight = 0,
+            fileName = null,
+            historyGroupId = historyGroupId,
+        )
+    val soundOnly = options.mediaType == MediaType.AUDIO
+    val numbered =
+        if (soundOnly) {
+            emptyList()
+        } else {
+            media.images.mapIndexed { index, image ->
+                DownloadRequest(
+                    url = image.url,
+                    title = media.title,
+                    uploader = media.uploader,
+                    thumbnail = image.url,
+                    durationSeconds = 0L,
+                    site = site,
+                    options =
+                        photoOptions.copy(
+                            fileName = "$baseName-${(index + 1).toString().padStart(PHOTO_SEQUENCE_PAD_WIDTH, '0')}",
+                        ),
+                )
+            }
+        }
+    val music = media.music
+    if ((!soundOnly && !options.includePhotoMusic) || music == null) return numbered
+    return numbered +
+        DownloadRequest(
+            url = music.url,
+            title = media.title,
+            uploader = media.uploader,
+            thumbnail = media.thumbnail,
+            durationSeconds = music.durationSeconds,
+            site = site,
+            options =
+                photoOptions.copy(
+                    mediaType = MediaType.AUDIO,
+                    fileName = "$baseName-sound",
+                ),
+        )
 }

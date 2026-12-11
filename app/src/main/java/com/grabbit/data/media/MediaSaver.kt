@@ -87,10 +87,10 @@ class MediaSaver
             val resolver = context.contentResolver
             val collection = collectionFor(mediaType)
             val relativePath =
-                if (mediaType == MediaType.AUDIO) {
-                    "${Environment.DIRECTORY_MUSIC}/Grabbit"
-                } else {
-                    "${Environment.DIRECTORY_MOVIES}/Grabbit"
+                when (mediaType) {
+                    MediaType.AUDIO -> "${Environment.DIRECTORY_MUSIC}/Grabbit"
+                    MediaType.IMAGE -> "${Environment.DIRECTORY_PICTURES}/Grabbit"
+                    MediaType.VIDEO -> "${Environment.DIRECTORY_MOVIES}/Grabbit"
                 }
             val values =
                 ContentValues().apply {
@@ -157,10 +157,10 @@ class MediaSaver
             displayName: String,
         ): SavedFile {
             val base =
-                if (mediaType == MediaType.AUDIO) {
-                    Environment.DIRECTORY_MUSIC
-                } else {
-                    Environment.DIRECTORY_MOVIES
+                when (mediaType) {
+                    MediaType.AUDIO -> Environment.DIRECTORY_MUSIC
+                    MediaType.IMAGE -> Environment.DIRECTORY_PICTURES
+                    MediaType.VIDEO -> Environment.DIRECTORY_MOVIES
                 }
             val dir = File(Environment.getExternalStoragePublicDirectory(base), "Grabbit")
             if (!dir.exists() && !dir.mkdirs()) {
@@ -219,10 +219,10 @@ class MediaSaver
         }
 
         private fun collectionFor(mediaType: MediaType): Uri =
-            if (mediaType == MediaType.AUDIO) {
-                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
-            } else {
-                MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+            when (mediaType) {
+                MediaType.AUDIO -> MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+                MediaType.IMAGE -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+                MediaType.VIDEO -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI
             }
 
         private fun uniqueFile(

@@ -32,12 +32,15 @@ Progress is throttled by `Timing.PROGRESS_THROTTLE` before it reaches the task s
 2. `MediaStore` on Android 10 and newer.
 3. Legacy storage below Android 10.
 
+Destination folder by `MediaType`: video `Movies/Grabbit`, audio `Music/Grabbit`, image `Pictures/Grabbit` (or `MediaStore.Images.Media`, or `DIRECTORY_PICTURES`, or a user-picked tree). Audio and image are inserted into their MediaStore collections (`MediaStore.Audio.Media`, `MediaStore.Images.Media`, `MediaStore.Video.Media`); mime type comes from `MimeTypes.forExt`.
+
 Names are sanitized by `FileName.sanitize`, and collisions are resolved by `MediaSaver.uniqueFile`. The returned `SavedFile` carries the URI, display name, MIME type and size that history and the UI use.
 
 ## Naming and options
 
 - The default template is `%(title)s - %(uploader)s`, stored in `AppSettings`. `FilenameTemplate` is shared by both engines: a custom filename wins over the template, `%(ext)s` is appended once, slashes become `-`, blank falls back to `%(title)s`, and playlist items get a two-digit `NN - ` prefix.
-- `DownloadOptions` carries media type, height cap, container, audio format and bitrate, thumbnail and metadata embedding, subtitles, SponsorBlock, the save folder and an optional filename. Optional features that only one engine implements are rejected in the router, not dropped silently.
+- `DownloadOptions` carries media type (`VIDEO`, `AUDIO`, `IMAGE`), height cap, container, audio format and bitrate, thumbnail and metadata embedding, subtitles, SponsorBlock, the save folder and an optional filename. Optional features that only one engine implements are rejected in the router, not dropped silently.
+- `DownloadOptions.direct` tasks skip the engines entirely: `DownloadEngine.runDirectTask` streams one plain file per task (`DirectFileDownloader`, progress by bytes), then saves and records history like any other task. `includePhotoMusic` adds the photo-post sound as a separate task; `historyGroupId` lets History show one photo-post block. `formatLabel` for `IMAGE` is `Image`. TikTok photo posts expand into per-file tasks; see [Engines](engines.md#tiktok-photo-posts).
 - `AppSettings.toDownloadOptions` clamps stored values to `UiValues.BITRATES`, `VIDEO_HEIGHTS`, `CONTAINERS` and `AUDIO_FORMATS`. Keep the clamp when adding a format.
 
 ## Service and notifications

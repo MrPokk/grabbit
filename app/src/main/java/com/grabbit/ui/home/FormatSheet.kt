@@ -44,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.grabbit.R
 import com.grabbit.core.AppLog
@@ -73,6 +74,7 @@ fun FormatSheet(
     val heights = media.availableHeights()
     val initial = defaults.toDownloadOptions(MediaType.VIDEO, heights)
     val isPlaylist = media is FetchedMedia.Collection
+    val photo = media as? FetchedMedia.PhotoPost
     val context = LocalContext.current
 
     var options by remember { mutableStateOf(initial) }
@@ -83,6 +85,7 @@ fun FormatSheet(
         mutableStateOf(defaults.customFolderUri?.let { folderFullPath(Uri.parse(it)) })
     }
     var fileName by remember { mutableStateOf(if (!isPlaylist) media.title else "") }
+    var includePhotoMusic by remember { mutableStateOf(true) }
 
     val folderPicker =
         rememberLauncherForActivityResult(
@@ -121,114 +124,146 @@ fun FormatSheet(
                     style = MaterialTheme.typography.titleLarge,
                 )
 
-                Row(horizontalArrangement = Arrangement.spacedBy(Dimens.xs)) {
-                    FilterChip(
-                        selected = mediaType == MediaType.VIDEO,
-                        onClick = {
-                            mediaType = MediaType.VIDEO
-                        },
-                        label = { Text(stringResource(R.string.tab_video)) },
+                if (photo != null) {
+                    Text(
+                        text =
+                            pluralStringResource(
+                                R.plurals.photo_count,
+                                photo.images.size,
+                                photo.images.size,
+                            ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    FilterChip(
-                        selected = mediaType == MediaType.AUDIO,
-                        onClick = {
-                            mediaType = MediaType.AUDIO
+                    if (photo.music != null) {
+                        ToggleRow(
+                            title = stringResource(R.string.photo_download_sound),
+                            checked = includePhotoMusic,
+                            onCheckedChange = { includePhotoMusic = it },
+                        )
+                    }
+                    SaveLocationSection(
+                        saveFolderPath = saveFolderPath,
+                        hasCustomFolder = saveFolderUri != null,
+                        onPickFolder = { folderPicker.launch(null) },
+                        onClearFolder = {
+                            saveFolderUri = null
+                            saveFolderPath = null
                         },
-                        label = { Text(stringResource(R.string.tab_audio)) },
                     )
-                }
-
-                if (mediaType == MediaType.VIDEO) {
-                    Label(stringResource(R.string.label_resolution))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(Dimens.xs),
-                    ) {
-                        heights.forEach { option ->
-                            FilterChip(
-                                selected = videoHeight == option,
-                                onClick = { videoHeight = option },
-                                label = { Text("${option}p") },
-                            )
-                        }
-                    }
-                    Label(stringResource(R.string.label_container))
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.xs)) {
-                        UiValues.CONTAINERS.forEach { option ->
-                            FilterChip(
-                                selected = options.container == option,
-                                onClick = { options = options.copy(container = option) },
-                                label = { Text(option.uppercase()) },
-                            )
-                        }
-                    }
+                    FileNameSection(fileName = fileName, onFileNameChange = { fileName = it })
                 } else {
-                    Label(stringResource(R.string.label_audio_format))
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.xs)) {
-                        UiValues.AUDIO_FORMATS.forEach { option ->
-                            FilterChip(
-                                selected = options.audioFormat == option,
-                                onClick = { options = options.copy(audioFormat = option) },
-                                label = { Text(option.uppercase()) },
-                            )
-                        }
+                    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.xs)) {
+                        FilterChip(
+                            selected = mediaType == MediaType.VIDEO,
+                            onClick = {
+                                mediaType = MediaType.VIDEO
+                            },
+                            label = { Text(stringResource(R.string.tab_video)) },
+                        )
+                        FilterChip(
+                            selected = mediaType == MediaType.AUDIO,
+                            onClick = {
+                                mediaType = MediaType.AUDIO
+                            },
+                            label = { Text(stringResource(R.string.tab_audio)) },
+                        )
                     }
-                    Label(stringResource(R.string.label_bitrate))
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.xs)) {
-                        UiValues.BITRATES.forEach { option ->
-                            FilterChip(
-                                selected = options.audioBitrate == option,
-                                onClick = { options = options.copy(audioBitrate = option) },
-                                label = { Text(stringResource(R.string.bitrate_kbps, option)) },
-                            )
+
+                    if (mediaType == MediaType.VIDEO) {
+                        Label(stringResource(R.string.label_resolution))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(Dimens.xs),
+                        ) {
+                            heights.forEach { option ->
+                                FilterChip(
+                                    selected = videoHeight == option,
+                                    onClick = { videoHeight = option },
+                                    label = { Text("${option}p") },
+                                )
+                            }
+                        }
+                        Label(stringResource(R.string.label_container))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.xs)) {
+                            UiValues.CONTAINERS.forEach { option ->
+                                FilterChip(
+                                    selected = options.container == option,
+                                    onClick = { options = options.copy(container = option) },
+                                    label = { Text(option.uppercase()) },
+                                )
+                            }
+                        }
+                    } else {
+                        Label(stringResource(R.string.label_audio_format))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.xs)) {
+                            UiValues.AUDIO_FORMATS.forEach { option ->
+                                FilterChip(
+                                    selected = options.audioFormat == option,
+                                    onClick = { options = options.copy(audioFormat = option) },
+                                    label = { Text(option.uppercase()) },
+                                )
+                            }
+                        }
+                        Label(stringResource(R.string.label_bitrate))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.xs)) {
+                            UiValues.BITRATES.forEach { option ->
+                                FilterChip(
+                                    selected = options.audioBitrate == option,
+                                    onClick = { options = options.copy(audioBitrate = option) },
+                                    label = { Text(stringResource(R.string.bitrate_kbps, option)) },
+                                )
+                            }
                         }
                     }
                 }
 
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .clip(MaterialTheme.shapes.medium)
-                                .clickable { advancedExpanded = !advancedExpanded }
-                                .padding(vertical = Dimens.xxs),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.label_advanced),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Icon(
-                            imageVector =
-                                if (advancedExpanded) {
-                                    Icons.Rounded.KeyboardArrowUp
-                                } else {
-                                    Icons.Rounded.KeyboardArrowDown
-                                },
-                            contentDescription = null,
-                        )
-                    }
-                    AnimatedVisibility(visible = advancedExpanded) {
-                        Column(verticalArrangement = Arrangement.spacedBy(Dimens.xxs)) {
-                            HorizontalDivider(Modifier.padding(vertical = Dimens.xxs))
-                            ExtrasSection(options = options, onOptionsChange = { options = it })
-
-                            HorizontalDivider(Modifier.padding(vertical = Dimens.xxs))
-                            SaveLocationSection(
-                                saveFolderPath = saveFolderPath,
-                                hasCustomFolder = saveFolderUri != null,
-                                onPickFolder = { folderPicker.launch(null) },
-                                onClearFolder = {
-                                    saveFolderUri = null
-                                    saveFolderPath = null
-                                },
+                if (photo == null) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clip(MaterialTheme.shapes.medium)
+                                    .clickable { advancedExpanded = !advancedExpanded }
+                                    .padding(vertical = Dimens.xxs),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.label_advanced),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
                             )
-
-                            if (!isPlaylist) {
+                            Icon(
+                                imageVector =
+                                    if (advancedExpanded) {
+                                        Icons.Rounded.KeyboardArrowUp
+                                    } else {
+                                        Icons.Rounded.KeyboardArrowDown
+                                    },
+                                contentDescription = null,
+                            )
+                        }
+                        AnimatedVisibility(visible = advancedExpanded) {
+                            Column(verticalArrangement = Arrangement.spacedBy(Dimens.xxs)) {
                                 HorizontalDivider(Modifier.padding(vertical = Dimens.xxs))
-                                FileNameSection(fileName = fileName, onFileNameChange = { fileName = it })
+                                ExtrasSection(options = options, onOptionsChange = { options = it })
+
+                                HorizontalDivider(Modifier.padding(vertical = Dimens.xxs))
+                                SaveLocationSection(
+                                    saveFolderPath = saveFolderPath,
+                                    hasCustomFolder = saveFolderUri != null,
+                                    onPickFolder = { folderPicker.launch(null) },
+                                    onClearFolder = {
+                                        saveFolderUri = null
+                                        saveFolderPath = null
+                                    },
+                                )
+
+                                if (!isPlaylist) {
+                                    HorizontalDivider(Modifier.padding(vertical = Dimens.xxs))
+                                    FileNameSection(fileName = fileName, onFileNameChange = { fileName = it })
+                                }
                             }
                         }
                     }
@@ -237,14 +272,29 @@ fun FormatSheet(
             HorizontalDivider()
             Button(
                 onClick = {
-                    onConfirm(
-                        options.copy(
-                            mediaType = mediaType,
-                            maxHeight = if (mediaType == MediaType.VIDEO) videoHeight else 0,
-                            saveFolderUri = saveFolderUri.takeIf { it?.isNotBlank() == true },
-                            fileName = fileName.takeIf { it.isNotBlank() },
-                        ),
-                    )
+                    val saveFolder = saveFolderUri.takeIf { it?.isNotBlank() == true }
+                    val name = fileName.takeIf { it.isNotBlank() }
+                    if (photo != null) {
+                        onConfirm(
+                            options.copy(
+                                mediaType = MediaType.IMAGE,
+                                direct = true,
+                                maxHeight = 0,
+                                includePhotoMusic = includePhotoMusic && photo.music != null,
+                                saveFolderUri = saveFolder,
+                                fileName = name,
+                            ),
+                        )
+                    } else {
+                        onConfirm(
+                            options.copy(
+                                mediaType = mediaType,
+                                maxHeight = if (mediaType == MediaType.VIDEO) videoHeight else 0,
+                                saveFolderUri = saveFolder,
+                                fileName = name,
+                            ),
+                        )
+                    }
                 },
                 modifier =
                     Modifier
