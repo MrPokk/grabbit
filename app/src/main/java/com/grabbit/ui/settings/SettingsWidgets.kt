@@ -1,6 +1,5 @@
 package com.grabbit.ui.settings
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -39,6 +38,7 @@ import com.grabbit.data.settings.ThemeMode
 import com.grabbit.ui.components.ExpressiveAlertDialog
 import com.grabbit.ui.components.ExpressiveSwitch
 import com.grabbit.ui.components.SectionHeader
+import com.grabbit.ui.components.insetRoundedClickable
 import com.grabbit.ui.theme.Dimens
 import kotlin.math.roundToInt
 
@@ -70,7 +70,7 @@ internal fun SwitchRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clickable { onCheckedChange(!checked) }
+                .insetRoundedClickable { onCheckedChange(!checked) }
                 .padding(horizontal = Dimens.md, vertical = Dimens.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -176,7 +176,7 @@ internal fun ValueRow(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .clickable(onClick = onClick)
+                        .insetRoundedClickable(onClick = onClick)
                         .padding(Dimens.md),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

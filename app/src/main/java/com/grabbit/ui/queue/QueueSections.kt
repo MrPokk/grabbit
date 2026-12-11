@@ -7,7 +7,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,6 +55,7 @@ import com.grabbit.ui.components.DownloadActionsCallbacks
 import com.grabbit.ui.components.DownloadActionsMenu
 import com.grabbit.ui.components.Thumbnail
 import com.grabbit.ui.components.WordTruncatedText
+import com.grabbit.ui.components.insetRoundedCombinedClickable
 import com.grabbit.ui.components.rememberGrabbitHaptics
 import com.grabbit.ui.theme.ComponentShapes
 import com.grabbit.ui.theme.Dimens
@@ -140,7 +140,7 @@ internal fun TaskCard(
                 scaleY = popScale
             }.then(
                 if (canOpen) {
-                    Modifier.combinedClickable(
+                    Modifier.insetRoundedCombinedClickable(
                         onClick = {
                             haptic.press()
                             openMenu()

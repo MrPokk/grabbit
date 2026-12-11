@@ -5,7 +5,6 @@ package com.grabbit.ui.home
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,6 +55,7 @@ import com.grabbit.core.UiValues
 import com.grabbit.data.ytdlp.PlaylistItem
 import com.grabbit.ui.components.ConnectedButtonGroup
 import com.grabbit.ui.components.Thumbnail
+import com.grabbit.ui.components.insetRoundedClickable
 import com.grabbit.ui.theme.ComponentShapes
 import com.grabbit.ui.theme.Dimens
 
@@ -265,7 +265,7 @@ internal fun PlaylistRow(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    Box(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+    Box(Modifier.fillMaxWidth().insetRoundedClickable(onClick = onClick)) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.medium,

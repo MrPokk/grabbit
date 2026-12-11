@@ -1,8 +1,5 @@
-@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-
 package com.grabbit.ui.components
 
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -19,7 +16,7 @@ fun RectangularClickable(
         modifier =
             modifier
                 .fillMaxWidth()
-                .combinedClickable(
+                .insetRoundedCombinedClickable(
                     onClick = onClick,
                     onLongClick = onLongClick,
                 ),

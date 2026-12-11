@@ -3,7 +3,6 @@
 package com.grabbit.ui.components
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -98,7 +97,7 @@ internal fun Material3MenuGroupItem(
             Modifier
                 .fillMaxWidth()
                 .animateContentSize(animationSpec = Motion.spatialDefault())
-                .clickable(
+                .insetRoundedClickable(
                     enabled = item.onClick != null,
                     onClick = {
                         haptic.press()

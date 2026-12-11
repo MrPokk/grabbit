@@ -19,7 +19,6 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -59,7 +58,7 @@ fun DownloadActionsMenu(
         shape = ComponentShapes.MenuExteriorShape,
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
     ) {
-        DropdownMenuItem(
+        InsetRoundedDropdownMenuItem(
             text = { Text(stringResource(R.string.action_open)) },
             leadingIcon = { Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null) },
             onClick = {
@@ -67,7 +66,7 @@ fun DownloadActionsMenu(
                 callbacks.onOpen()
             },
         )
-        DropdownMenuItem(
+        InsetRoundedDropdownMenuItem(
             text = { Text(stringResource(R.string.action_show_in_folder)) },
             leadingIcon = { Icon(Icons.Rounded.FolderOpen, contentDescription = null) },
             onClick = {
@@ -75,7 +74,7 @@ fun DownloadActionsMenu(
                 callbacks.onShowInFolder()
             },
         )
-        DropdownMenuItem(
+        InsetRoundedDropdownMenuItem(
             text = { Text(stringResource(R.string.action_share)) },
             leadingIcon = { Icon(Icons.Rounded.Share, contentDescription = null) },
             onClick = {
@@ -84,7 +83,7 @@ fun DownloadActionsMenu(
             },
         )
         HorizontalDivider()
-        DropdownMenuItem(
+        InsetRoundedDropdownMenuItem(
             text = { Text(stringResource(R.string.action_redownload)) },
             leadingIcon = { Icon(Icons.Rounded.Refresh, contentDescription = null) },
             onClick = {
@@ -93,7 +92,7 @@ fun DownloadActionsMenu(
             },
         )
         HorizontalDivider()
-        DropdownMenuItem(
+        InsetRoundedDropdownMenuItem(
             text = { Text(stringResource(R.string.action_remove_from_list)) },
             leadingIcon = { Icon(Icons.Rounded.Close, contentDescription = null) },
             onClick = {
@@ -101,7 +100,7 @@ fun DownloadActionsMenu(
                 callbacks.onRemove()
             },
         )
-        DropdownMenuItem(
+        InsetRoundedDropdownMenuItem(
             text = { Text(stringResource(R.string.action_delete_from_device)) },
             leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null) },
             onClick = {

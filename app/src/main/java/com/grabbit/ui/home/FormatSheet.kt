@@ -8,7 +8,6 @@ import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -55,6 +54,7 @@ import com.grabbit.data.ytdlp.FetchedMedia
 import com.grabbit.data.ytdlp.availableHeights
 import com.grabbit.ui.components.ConnectedSegmentedGroup
 import com.grabbit.ui.components.ExpressiveSwitch
+import com.grabbit.ui.components.insetRoundedClickable
 import com.grabbit.ui.theme.ComponentShapes
 import com.grabbit.ui.theme.Dimens
 
@@ -217,7 +217,7 @@ fun FormatSheet(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .clickable { advancedExpanded = !advancedExpanded }
+                                    .insetRoundedClickable { advancedExpanded = !advancedExpanded }
                                     .padding(vertical = Dimens.xxs),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -441,7 +441,7 @@ private fun ToggleRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clickable { onCheckedChange(!checked) }
+                .insetRoundedClickable { onCheckedChange(!checked) }
                 .padding(vertical = Dimens.xxs),
         verticalAlignment = Alignment.CenterVertically,
     ) {

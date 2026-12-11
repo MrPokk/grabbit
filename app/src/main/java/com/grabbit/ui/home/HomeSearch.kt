@@ -1,6 +1,5 @@
 package com.grabbit.ui.home
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -30,6 +29,7 @@ import com.grabbit.ui.components.EmptyState
 import com.grabbit.ui.components.ErrorCard
 import com.grabbit.ui.components.GroupedListItem
 import com.grabbit.ui.components.Thumbnail
+import com.grabbit.ui.components.insetRoundedClickable
 import com.grabbit.ui.components.rememberGrabbitHaptics
 import com.grabbit.ui.theme.Dimens
 
@@ -116,7 +116,7 @@ private fun SearchResultRow(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .clickable {
+                    .insetRoundedClickable {
                         haptic.press()
                         onClick()
                     }.padding(Dimens.xs),

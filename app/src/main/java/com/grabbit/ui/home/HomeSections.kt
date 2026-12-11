@@ -1,6 +1,5 @@
 package com.grabbit.ui.home
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,6 +46,7 @@ import com.grabbit.ui.components.ExpressiveSwitch
 import com.grabbit.ui.components.ListItemTransition
 import com.grabbit.ui.components.QuickDownloadControls
 import com.grabbit.ui.components.Thumbnail
+import com.grabbit.ui.components.insetRoundedClickable
 import com.grabbit.ui.theme.ComponentShapes
 import com.grabbit.ui.theme.Dimens
 
@@ -443,7 +443,7 @@ internal fun MixToggleCard(
                 Modifier
                     .fillMaxWidth()
                     .clip(MaterialTheme.shapes.large)
-                    .clickable { onToggle() }
+                    .insetRoundedClickable { onToggle() }
                     .padding(horizontal = Dimens.md, vertical = Dimens.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
