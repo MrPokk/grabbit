@@ -27,16 +27,16 @@ Compose Material 3, one activity, a flat navigation graph and a shared theme. Sc
 
 ## Theme and dimensions
 
-- `GrabbitTheme(themeMode, dynamicColor)` resolves light or dark from `ThemeMode`, uses `dynamicLightColorScheme`/`dynamicDarkColorScheme` on Android 12+ when dynamic color is on, and falls back to `Color.kt` palettes.
+- `GrabbitTheme(themeMode, dynamicColor)` applies `MaterialExpressiveTheme` with `MotionScheme.expressive()`; resolves light, dark or pure black from `ThemeMode` (`SYSTEM` / `LIGHT` / `DARK` / `BLACK`; `BLACK` applies `pureBlack()` over the dark scheme); uses `dynamicLightColorScheme`/`dynamicDarkColorScheme` on Android 12+ when dynamic color is on, and falls back to `Color.kt` palettes. `BLACK`-mode pure black applies on top of the dynamic scheme too.
 - Typography lives in `ui/theme/Type.kt`. Never set `fontSize` in a screen.
 - Spacing comes from `ui/theme/Dimens.kt`: `xxs` 4, `xs` 8, `sm` 12, `md` 16, `lg` 24, `xl` 32, plus named icon, panel and blob sizes. Component-only sizes may be private constants.
-- Shapes and colors come from `MaterialTheme`. No `Color(0x...)` outside `ui/theme/`.
-- `Motion.kt` holds easings, durations and `tween` specs, and reuses the shared values from `core/Timing` instead of redefining them. Add a new duration there, not inline.
+- Shapes come from `MaterialTheme.shapes` (`ui/theme/Shape.kt`, Metrolist-style `extraSmall` 16 / `small` 20 / `medium` 24 / `large` 28 / `extraLarge` 32) plus `ComponentShapes`. Colors come from `MaterialTheme.colorScheme`. No `Color(0x...)` outside `ui/theme/`.
+- `Motion.kt` holds spring specs shared by every screen. All animation specs are springs (no `tween`); spring parameters are named constants. `ProgressChangeSpec` stays a `tween` only for the protected per-task download progress bar. `NavSpec`/`NavSlideSpec`, list, press, dialog, sheet, FAB, platform and empty-state specs reuse the shared springs; app navigation uses scale + fade springs. Known timing reuses `core/Timing`.
 - The system bars and insets are handled once in `MainActivity`/`AppRoot`. Do not add a second status-bar or navigation-bar spacer in a screen.
 
 ## Shared components
 
-Reuse before adding. `ui/components/` already has `Thumbnail`, `EmptyState`, `ErrorCard`, `SectionHeader` (all in `Components.kt`), `AppBottomBar`, `DownloadQueuePanel`, `QuickDownloadControls`, `DownloadFab`, `DownloadActions`, `DeleteConfirmationDialog`, `GooeyEdgeBlob`, `ListItemTransition`, `WordTruncatedText`, `FloatingDownloadOverlay` with `FloatingDownloadState`.
+Reuse before adding. `ui/components/` already has `Thumbnail`, `EmptyState`, `ErrorCard`, `SectionHeader` (all in `Components.kt`), `AppBottomBar`, `ConnectedButtonGroup`, `ConnectedSegmentedGroup`, `ExpressiveSwitch`, `DownloadQueuePanel`, `QuickDownloadControls`, `DownloadFab`, `DownloadActions`, `DeleteConfirmationDialog`, `GooeyEdgeBlob`, `ListItemTransition`, `WordTruncatedText`, `FloatingDownloadOverlay` with `FloatingDownloadState`.
 
 - `FloatingDownloadOverlay` is shown from `AppRoot` only on the download and history routes while the queue is non-empty, and collapses when the queue empties or the route changes. Keep that rule in `AppRoot`, not in a screen.
 - `DownloadQueuePanel` is shared by the overlay and the queue screen. Change queue behavior there once.
