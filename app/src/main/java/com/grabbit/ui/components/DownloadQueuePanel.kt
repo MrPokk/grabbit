@@ -8,8 +8,11 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -40,6 +43,7 @@ fun DownloadQueuePanel(
     val fadeSpec = Motion.effectsDefault<Float>()
     val slideSpec = Motion.spatialDefault<IntOffset>()
     val collapseLabel = stringResource(R.string.action_collapse)
+    val statusBarTopPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     Box(modifier) {
         AnimatedVisibility(
             visible = visible,
@@ -79,7 +83,7 @@ fun DownloadQueuePanel(
                             .fillMaxSize()
                             .padding(
                                 start = Dimens.md,
-                                top = Dimens.queuePanelTopPadding,
+                                top = statusBarTopPadding + Dimens.queuePanelTopPadding,
                                 end = Dimens.md,
                                 bottom = Dimens.queuePanelBottomPadding,
                             ),

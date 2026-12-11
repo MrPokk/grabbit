@@ -63,6 +63,7 @@ import com.grabbit.ui.theme.Motion
 import kotlinx.coroutines.delay
 
 private val TaskThumbnailWidth = 88.dp
+private val QueueProminentActionIconSize = Dimens.iconSm + Dimens.xxs
 
 private const val TASK_TITLE_MAX_LINES = 2
 
@@ -340,6 +341,7 @@ internal fun TaskActions(
                     onClick = click(callbacks.onPause),
                     modifier = Modifier.weight(1f),
                     shape = ButtonGroupDefaults.connectedLeadingButtonShape,
+                    prominent = true,
                 )
                 QueueMenuActionButton(
                     icon = Icons.Rounded.Close,
@@ -347,6 +349,7 @@ internal fun TaskActions(
                     onClick = click(callbacks.onCancel),
                     modifier = Modifier.weight(1f),
                     shape = ButtonGroupDefaults.connectedTrailingButtonShape,
+                    prominent = true,
                 )
             }
 
@@ -364,6 +367,7 @@ internal fun TaskActions(
                     onClick = click(callbacks.onCancel),
                     modifier = Modifier.weight(1f),
                     shape = ButtonGroupDefaults.connectedTrailingButtonShape,
+                    prominent = true,
                 )
             }
 
@@ -418,11 +422,22 @@ private fun QueueMenuActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     shape: androidx.compose.ui.graphics.Shape = ComponentShapes.MenuGroupShape,
+    prominent: Boolean = false,
 ) {
     Surface(
         shape = shape,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        color =
+            if (prominent) {
+                MaterialTheme.colorScheme.surfaceContainerHighest
+            } else {
+                MaterialTheme.colorScheme.secondaryContainer
+            },
+        contentColor =
+            if (prominent) {
+                MaterialTheme.colorScheme.onSurface
+            } else {
+                MaterialTheme.colorScheme.onSecondaryContainer
+            },
         modifier = modifier.clip(shape).clickable(onClick = onClick),
     ) {
         Row(
@@ -430,11 +445,15 @@ private fun QueueMenuActionButton(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(Dimens.iconSm))
+            Icon(
+                icon,
+                contentDescription = null,
+                modifier = Modifier.size(if (prominent) QueueProminentActionIconSize else Dimens.iconSm),
+            )
             Spacer(Modifier.width(Dimens.xxs))
             Text(
                 text = title,
-                style = MaterialTheme.typography.labelMedium,
+                style = if (prominent) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelMedium,
                 maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
