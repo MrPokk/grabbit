@@ -41,7 +41,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -218,7 +217,6 @@ fun FormatSheet(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .clip(MaterialTheme.shapes.medium)
                                     .clickable { advancedExpanded = !advancedExpanded }
                                     .padding(vertical = Dimens.xxs),
                             verticalAlignment = Alignment.CenterVertically,
@@ -443,7 +441,6 @@ private fun ToggleRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clip(MaterialTheme.shapes.medium)
                 .clickable { onCheckedChange(!checked) }
                 .padding(vertical = Dimens.xxs),
         verticalAlignment = Alignment.CenterVertically,

@@ -10,7 +10,6 @@ import android.text.format.DateUtils
 import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -55,7 +54,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -78,9 +76,9 @@ import com.grabbit.ui.components.DeleteMode
 import com.grabbit.ui.components.DownloadActionsCallbacks
 import com.grabbit.ui.components.DownloadActionsMenu
 import com.grabbit.ui.components.EmptyState
-import com.grabbit.ui.components.GroupedListItem
 import com.grabbit.ui.components.ListItemTransition
 import com.grabbit.ui.components.PhotoPagerControls
+import com.grabbit.ui.components.RectangularClickableGroupedListItem
 import com.grabbit.ui.components.Thumbnail
 import com.grabbit.ui.components.openSavedFile
 import com.grabbit.ui.components.rememberGrabbitHaptics
@@ -152,6 +150,7 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
     val query by viewModel.query.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val haptic = rememberGrabbitHaptics()
     var pendingDelete by remember { mutableStateOf<PendingHistoryDelete?>(null) }
 
     LaunchedEffect(message) {
@@ -191,10 +190,21 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
                 itemsIndexed(historyListEntries(items), key = { _, entry -> entry.key }) { index, entry ->
                     val totalCount = historyListEntries(items).size
                     ListItemTransition {
-                        GroupedListItem(index = index, count = totalCount, shape = RectangleShape) {
-                            when (entry) {
-                                is HistoryListEntry.Single -> {
-                                    val entity = entry.entity
+                        when (entry) {
+                            is HistoryListEntry.Single -> {
+                                val entity = entry.entity
+                                RectangularClickableGroupedListItem(
+                                    index = index,
+                                    count = totalCount,
+                                    onClick = {
+                                        haptic.press()
+                                        openSavedFile(context, entity.uri, entity.mimeType)
+                                    },
+                                    onLongClick = {
+                                        haptic.longPress()
+                                        shareSavedFile(context, entity.uri, entity.fileName, entity.mimeType)
+                                    },
+                                ) {
                                     HistoryRow(
                                         entity = entity,
                                         onOpen = { openSavedFile(context, entity.uri, entity.mimeType) },
@@ -216,27 +226,32 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
                                         },
                                     )
                                 }
-
-                                is HistoryListEntry.PhotoGroup ->
-                                    HistoryPhotoGroupRow(
-                                        entries = entry.images,
-                                        onOpen = { openSavedFile(context, it.uri, it.mimeType) },
-                                        onShowInFolder = { showSavedFileInFolder(context, it.uri) },
-                                        onShare = { shareSavedFile(context, it.uri, it.fileName, it.mimeType) },
-                                        onRedownload = { viewModel.redownload(it) },
-                                        onRemove = {
-                                            pendingDelete =
-                                                PendingHistoryDelete(
-                                                    listOf(it),
-                                                    DeleteMode.REMOVE,
-                                                )
-                                        },
-                                        onDelete = {
-                                            pendingDelete =
-                                                PendingHistoryDelete(listOf(it), DeleteMode.DELETE_FILE)
-                                        },
-                                    )
                             }
+
+                            is HistoryListEntry.PhotoGroup ->
+                                HistoryPhotoGroupRow(
+                                    index = index,
+                                    count = totalCount,
+                                    entries = entry.images,
+                                    callbacksFor = { current ->
+                                        DownloadActionsCallbacks(
+                                            onOpen = { openSavedFile(context, current.uri, current.mimeType) },
+                                            onShowInFolder = { showSavedFileInFolder(context, current.uri) },
+                                            onShare = {
+                                                shareSavedFile(context, current.uri, current.fileName, current.mimeType)
+                                            },
+                                            onRedownload = { viewModel.redownload(current) },
+                                            onRemove = {
+                                                pendingDelete =
+                                                    PendingHistoryDelete(listOf(current), DeleteMode.REMOVE)
+                                            },
+                                            onDelete = {
+                                                pendingDelete =
+                                                    PendingHistoryDelete(listOf(current), DeleteMode.DELETE_FILE)
+                                            },
+                                        )
+                                    },
+                                )
                         }
                     }
                 }
@@ -278,7 +293,6 @@ private fun HistoryRow(
     onDelete: () -> Unit,
 ) {
     val context = LocalContext.current
-    val haptic = rememberGrabbitHaptics()
     var menuOpen by remember { mutableStateOf(false) }
     val relativeDate =
         remember(entity.createdAt) {
@@ -295,17 +309,7 @@ private fun HistoryRow(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .combinedClickable(
-                        onClick = {
-                            haptic.press()
-                            onOpen()
-                        },
-                        onLongClick = {
-                            haptic.longPress()
-                            menuOpen = false
-                            onShare()
-                        },
-                    ).padding(horizontal = Dimens.xs, vertical = Dimens.xxs),
+                    .padding(horizontal = Dimens.xs, vertical = Dimens.xxs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Thumbnail(
@@ -369,13 +373,10 @@ private fun HistoryRow(
 
 @Composable
 private fun HistoryPhotoGroupRow(
+    index: Int,
+    count: Int,
     entries: List<HistoryEntity>,
-    onOpen: (HistoryEntity) -> Unit,
-    onShowInFolder: (HistoryEntity) -> Unit,
-    onShare: (HistoryEntity) -> Unit,
-    onRedownload: (HistoryEntity) -> Unit,
-    onRemove: (HistoryEntity) -> Unit,
-    onDelete: (HistoryEntity) -> Unit,
+    callbacksFor: (HistoryEntity) -> DownloadActionsCallbacks,
 ) {
     if (entries.isEmpty()) return
     var viewerOpen by remember { mutableStateOf(false) }
@@ -394,45 +395,49 @@ private fun HistoryPhotoGroupRow(
     val context = LocalContext.current
 
     Box {
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .combinedClickable(
-                        onClick = { viewerOpen = true },
-                        onLongClick = { onShare(first) },
-                    ).padding(horizontal = Dimens.xs, vertical = Dimens.xxs),
-            verticalAlignment = Alignment.CenterVertically,
+        RectangularClickableGroupedListItem(
+            index = index,
+            count = count,
+            onClick = { viewerOpen = true },
+            onLongClick = { callbacksFor(first).onShare() },
         ) {
-            Thumbnail(
-                url = first.uri,
+            Row(
                 modifier =
                     Modifier
-                        .width(HistoryThumbnailWidth)
-                        .aspectRatio(UiValues.THUMBNAIL_ASPECT_RATIO),
-                shape = ComponentShapes.SmallThumbnailShape,
-            )
-            Spacer(Modifier.width(Dimens.sm))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = first.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                        .fillMaxWidth()
+                        .padding(horizontal = Dimens.xs, vertical = Dimens.xxs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Thumbnail(
+                    url = first.uri,
+                    modifier =
+                        Modifier
+                            .width(HistoryThumbnailWidth)
+                            .aspectRatio(UiValues.THUMBNAIL_ASPECT_RATIO),
+                    shape = ComponentShapes.SmallThumbnailShape,
                 )
-                Text(
-                    text =
-                        stringResource(
-                            R.string.history_meta,
-                            pluralStringResource(R.plurals.photo_count, entries.size, entries.size),
-                            Formatters.bytes(context.resources, totalSize),
-                            relativeDate,
-                        ),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Spacer(Modifier.width(Dimens.sm))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = first.title,
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text =
+                            stringResource(
+                                R.string.history_meta,
+                                pluralStringResource(R.plurals.photo_count, entries.size, entries.size),
+                                Formatters.bytes(context.resources, totalSize),
+                                relativeDate,
+                            ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }
@@ -441,16 +446,7 @@ private fun HistoryPhotoGroupRow(
         PhotoGalleryDialog(
             entries = entries,
             onDismiss = { viewerOpen = false },
-            callbacksFor = { current ->
-                DownloadActionsCallbacks(
-                    onOpen = { onOpen(current) },
-                    onShowInFolder = { onShowInFolder(current) },
-                    onShare = { onShare(current) },
-                    onRedownload = { onRedownload(current) },
-                    onRemove = { onRemove(current) },
-                    onDelete = { onDelete(current) },
-                )
-            },
+            callbacksFor = callbacksFor,
         )
     }
 }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,7 +43,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -265,47 +265,45 @@ internal fun PlaylistRow(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    Surface(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(MaterialTheme.shapes.medium)
-                .clickable(onClick = onClick),
-        shape = MaterialTheme.shapes.medium,
-        color =
-            if (selected) {
-                MaterialTheme.colorScheme.secondaryContainer
-            } else {
-                MaterialTheme.colorScheme.surfaceContainerLow
-            },
-    ) {
-        Row(
-            modifier = Modifier.padding(Dimens.xs),
-            verticalAlignment = Alignment.CenterVertically,
+    Box(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
+            color =
+                if (selected) {
+                    MaterialTheme.colorScheme.secondaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerLow
+                },
         ) {
-            Checkbox(checked = selected, onCheckedChange = { onClick() })
-            Thumbnail(
-                url = item.thumbnail,
-                modifier =
-                    Modifier
-                        .width(PlaylistThumbnailWidth)
-                        .aspectRatio(UiValues.THUMBNAIL_ASPECT_RATIO),
-                shape = MaterialTheme.shapes.small,
-            )
-            Spacer(Modifier.width(Dimens.xs))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = item.title,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+            Row(
+                modifier = Modifier.padding(Dimens.xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Checkbox(checked = selected, onCheckedChange = { onClick() })
+                Thumbnail(
+                    url = item.thumbnail,
+                    modifier =
+                        Modifier
+                            .width(PlaylistThumbnailWidth)
+                            .aspectRatio(UiValues.THUMBNAIL_ASPECT_RATIO),
+                    shape = MaterialTheme.shapes.small,
                 )
-                if (item.durationSeconds > 0) {
+                Spacer(Modifier.width(Dimens.xs))
+                Column(Modifier.weight(1f)) {
                     Text(
-                        text = Formatters.duration(item.durationSeconds),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = item.title,
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
+                    if (item.durationSeconds > 0) {
+                        Text(
+                            text = Formatters.duration(item.durationSeconds),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }
