@@ -38,7 +38,15 @@ import com.grabbit.ui.history.HistoryScreen
 import com.grabbit.ui.home.HomeScreen
 import com.grabbit.ui.queue.QueueScreen
 import com.grabbit.ui.queue.QueueViewModel
+import com.grabbit.ui.settings.SettingsAboutScreen
+import com.grabbit.ui.settings.SettingsAppearanceScreen
+import com.grabbit.ui.settings.SettingsDownloadsScreen
+import com.grabbit.ui.settings.SettingsExtrasScreen
+import com.grabbit.ui.settings.SettingsLanguageScreen
+import com.grabbit.ui.settings.SettingsNetworkScreen
 import com.grabbit.ui.settings.SettingsScreen
+import com.grabbit.ui.settings.SettingsToolsScreen
+import com.grabbit.ui.settings.SettingsUpdatesScreen
 import com.grabbit.ui.theme.Motion
 import kotlinx.coroutines.flow.StateFlow
 
@@ -160,9 +168,82 @@ fun AppRoot(
                     popEnterTransition = navPopEnter,
                     popExitTransition = navPopExit,
                 ) {
-                    SettingsScreen(
+                    SettingsScreen(onOpenSection = { route -> navController.navigate(route) })
+                }
+                composable(
+                    route = Routes.SETTINGS_APPEARANCE,
+                    enterTransition = navEnter,
+                    exitTransition = navExit,
+                    popEnterTransition = navPopEnter,
+                    popExitTransition = navPopExit,
+                ) {
+                    SettingsAppearanceScreen(onBack = { navController.popBackStack() })
+                }
+                composable(
+                    route = Routes.SETTINGS_LANGUAGE,
+                    enterTransition = navEnter,
+                    exitTransition = navExit,
+                    popEnterTransition = navPopEnter,
+                    popExitTransition = navPopExit,
+                ) {
+                    SettingsLanguageScreen(onBack = { navController.popBackStack() })
+                }
+                composable(
+                    route = Routes.SETTINGS_DOWNLOADS,
+                    enterTransition = navEnter,
+                    exitTransition = navExit,
+                    popEnterTransition = navPopEnter,
+                    popExitTransition = navPopExit,
+                ) {
+                    SettingsDownloadsScreen(onBack = { navController.popBackStack() })
+                }
+                composable(
+                    route = Routes.SETTINGS_EXTRAS,
+                    enterTransition = navEnter,
+                    exitTransition = navExit,
+                    popEnterTransition = navPopEnter,
+                    popExitTransition = navPopExit,
+                ) {
+                    SettingsExtrasScreen(onBack = { navController.popBackStack() })
+                }
+                composable(
+                    route = Routes.SETTINGS_NETWORK,
+                    enterTransition = navEnter,
+                    exitTransition = navExit,
+                    popEnterTransition = navPopEnter,
+                    popExitTransition = navPopExit,
+                ) {
+                    SettingsNetworkScreen(onBack = { navController.popBackStack() })
+                }
+                composable(
+                    route = Routes.SETTINGS_UPDATES,
+                    enterTransition = navEnter,
+                    exitTransition = navExit,
+                    popEnterTransition = navPopEnter,
+                    popExitTransition = navPopExit,
+                ) {
+                    SettingsUpdatesScreen(onBack = { navController.popBackStack() })
+                }
+                composable(
+                    route = Routes.SETTINGS_TOOLS,
+                    enterTransition = navEnter,
+                    exitTransition = navExit,
+                    popEnterTransition = navPopEnter,
+                    popExitTransition = navPopExit,
+                ) {
+                    SettingsToolsScreen(
+                        onBack = { navController.popBackStack() },
                         onOpenConvert = { navController.navigate(Routes.CONVERT) },
                     )
+                }
+                composable(
+                    route = Routes.SETTINGS_ABOUT,
+                    enterTransition = navEnter,
+                    exitTransition = navExit,
+                    popEnterTransition = navPopEnter,
+                    popExitTransition = navPopExit,
+                ) {
+                    SettingsAboutScreen(onBack = { navController.popBackStack() })
                 }
                 composable(
                     route = Routes.CONVERT,

@@ -4,9 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Block
@@ -17,7 +15,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -28,7 +25,6 @@ import com.grabbit.core.UiValues
 import com.grabbit.data.extract.ExtractionEnginePreference
 import com.grabbit.data.settings.AppSettings
 import com.grabbit.data.settings.ThemeMode
-import com.grabbit.ui.components.ConnectedSegmentedGroup
 import com.grabbit.ui.components.ExpressiveSwitch
 import com.grabbit.ui.components.Material3MenuGroup
 import com.grabbit.ui.components.Material3MenuItemData
@@ -41,37 +37,33 @@ internal fun AppearanceSection(
     settings: AppSettings,
     viewModel: SettingsViewModel,
 ) {
-    SettingsCard {
-        Column(Modifier.padding(Dimens.md)) {
-            Text(
-                text = stringResource(R.string.settings_theme),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            Spacer(Modifier.height(Dimens.xs))
-            ConnectedSegmentedGroup(
-                options = ThemeMode.entries.toList(),
-                selected = settings.themeMode,
-                onSelect = viewModel::setTheme,
-                label = { mode -> Text(themeLabel(mode)) },
-                modifier = Modifier.fillMaxWidth(),
-            )
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.sm)) {
+        ChipSetting(
+            title = stringResource(R.string.settings_theme),
+            options = ThemeMode.entries.toList(),
+            selected = settings.themeMode,
+            label = { mode -> themeLabel(mode) },
+            onSelect = viewModel::setTheme,
+        )
+        SettingsBlock(title = stringResource(R.string.settings_section_colors)) {
+            SettingsCard {
+                Column {
+                    SwitchRow(
+                        title = stringResource(R.string.settings_dynamic_color),
+                        subtitle = stringResource(R.string.settings_dynamic_color_desc),
+                        checked = settings.dynamicColor,
+                        onCheckedChange = viewModel::setDynamicColor,
+                    )
+                    HorizontalDivider()
+                    SwitchRow(
+                        title = stringResource(R.string.settings_pure_black),
+                        checked = settings.pureBlack,
+                        onCheckedChange = viewModel::setPureBlack,
+                    )
+                }
+            }
         }
-        HorizontalDivider()
-        SwitchRow(
-            title = stringResource(R.string.settings_dynamic_color),
-            subtitle = stringResource(R.string.settings_dynamic_color_desc),
-            checked = settings.dynamicColor,
-            onCheckedChange = viewModel::setDynamicColor,
-        )
-        HorizontalDivider()
-        SwitchRow(
-            title = stringResource(R.string.settings_pure_black),
-            checked = settings.pureBlack,
-            onCheckedChange = viewModel::setPureBlack,
-        )
-        HorizontalDivider()
         PaletteStyleSetting(settings = settings, viewModel = viewModel)
-        HorizontalDivider()
         ContrastSetting(
             value = settings.contrastLevel,
             onChange = viewModel::setContrastLevel,
@@ -105,7 +97,7 @@ internal fun DownloadsSection(
     onFilename: () -> Unit,
     onPickFolder: () -> Unit,
 ) {
-    SettingsCard {
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.sm)) {
         ChipSetting(
             title = stringResource(R.string.settings_default_quality),
             options = UiValues.VIDEO_HEIGHTS,
@@ -113,7 +105,6 @@ internal fun DownloadsSection(
             label = { if (it == 0) stringResource(R.string.option_best) else "${it}p" },
             onSelect = viewModel::setVideoHeight,
         )
-        HorizontalDivider()
         ChipSetting(
             title = stringResource(R.string.settings_default_container),
             options = UiValues.CONTAINERS,
@@ -121,7 +112,6 @@ internal fun DownloadsSection(
             label = { it.uppercase() },
             onSelect = viewModel::setVideoContainer,
         )
-        HorizontalDivider()
         ChipSetting(
             title = stringResource(R.string.settings_default_audio),
             options = UiValues.AUDIO_FORMATS,
@@ -129,7 +119,6 @@ internal fun DownloadsSection(
             label = { it.uppercase() },
             onSelect = viewModel::setAudioFormat,
         )
-        HorizontalDivider()
         ChipSetting(
             title = stringResource(R.string.settings_default_bitrate),
             options = UiValues.BITRATES,
@@ -137,19 +126,16 @@ internal fun DownloadsSection(
             label = { stringResource(R.string.bitrate_kbps, it) },
             onSelect = viewModel::setAudioBitrate,
         )
-        HorizontalDivider()
         ConcurrencySetting(
             value = settings.concurrentDownloads,
             onChange = viewModel::setConcurrency,
         )
-        HorizontalDivider()
         ValueRow(
             title = stringResource(R.string.settings_filename),
             value = settings.filenameTemplate,
             subtitle = stringResource(R.string.settings_filename_desc),
             onClick = onFilename,
         )
-        HorizontalDivider()
         ChipSetting(
             title = stringResource(R.string.settings_extraction_engine),
             options = ExtractionEnginePreference.entries,
@@ -157,7 +143,6 @@ internal fun DownloadsSection(
             label = { extractionEngineLabel(it) },
             onSelect = viewModel::setExtractionEngine,
         )
-        HorizontalDivider()
         FolderRow(
             settings = settings,
             onPick = onPickFolder,
@@ -180,52 +165,54 @@ internal fun ExtrasSection(
     settings: AppSettings,
     viewModel: SettingsViewModel,
 ) {
-    Material3MenuGroup(
-        items =
-            listOf(
-                Material3MenuItemData(
-                    icon = { Icon(Icons.Rounded.Image, contentDescription = null) },
-                    title = { Text(stringResource(R.string.settings_embed_thumbnail)) },
-                    trailingContent = {
-                        ExpressiveSwitch(
-                            checked = settings.embedThumbnail,
-                            onCheckedChange = viewModel::setEmbedThumbnail,
-                        )
-                    },
+    SettingsBlock(title = stringResource(R.string.settings_section_extras)) {
+        Material3MenuGroup(
+            items =
+                listOf(
+                    Material3MenuItemData(
+                        icon = { Icon(Icons.Rounded.Image, contentDescription = null) },
+                        title = { Text(stringResource(R.string.settings_embed_thumbnail)) },
+                        trailingContent = {
+                            ExpressiveSwitch(
+                                checked = settings.embedThumbnail,
+                                onCheckedChange = viewModel::setEmbedThumbnail,
+                            )
+                        },
+                    ),
+                    Material3MenuItemData(
+                        icon = { Icon(Icons.Rounded.Description, contentDescription = null) },
+                        title = { Text(stringResource(R.string.settings_embed_metadata)) },
+                        trailingContent = {
+                            ExpressiveSwitch(
+                                checked = settings.embedMetadata,
+                                onCheckedChange = viewModel::setEmbedMetadata,
+                            )
+                        },
+                    ),
+                    Material3MenuItemData(
+                        icon = { Icon(Icons.Rounded.ClosedCaption, contentDescription = null) },
+                        title = { Text(stringResource(R.string.settings_subtitles)) },
+                        trailingContent = {
+                            ExpressiveSwitch(
+                                checked = settings.subtitles,
+                                onCheckedChange = viewModel::setSubtitles,
+                            )
+                        },
+                    ),
+                    Material3MenuItemData(
+                        icon = { Icon(Icons.Rounded.Block, contentDescription = null) },
+                        title = { Text(stringResource(R.string.settings_sponsorblock)) },
+                        trailingContent = {
+                            ExpressiveSwitch(
+                                checked = settings.sponsorBlock,
+                                onCheckedChange = viewModel::setSponsorBlock,
+                            )
+                        },
+                    ),
                 ),
-                Material3MenuItemData(
-                    icon = { Icon(Icons.Rounded.Description, contentDescription = null) },
-                    title = { Text(stringResource(R.string.settings_embed_metadata)) },
-                    trailingContent = {
-                        ExpressiveSwitch(
-                            checked = settings.embedMetadata,
-                            onCheckedChange = viewModel::setEmbedMetadata,
-                        )
-                    },
-                ),
-                Material3MenuItemData(
-                    icon = { Icon(Icons.Rounded.ClosedCaption, contentDescription = null) },
-                    title = { Text(stringResource(R.string.settings_subtitles)) },
-                    trailingContent = {
-                        ExpressiveSwitch(
-                            checked = settings.subtitles,
-                            onCheckedChange = viewModel::setSubtitles,
-                        )
-                    },
-                ),
-                Material3MenuItemData(
-                    icon = { Icon(Icons.Rounded.Block, contentDescription = null) },
-                    title = { Text(stringResource(R.string.settings_sponsorblock)) },
-                    trailingContent = {
-                        ExpressiveSwitch(
-                            checked = settings.sponsorBlock,
-                            onCheckedChange = viewModel::setSponsorBlock,
-                        )
-                    },
-                ),
-            ),
-        modifier = Modifier.padding(horizontal = Dimens.md),
-    )
+            modifier = Modifier.padding(horizontal = Dimens.md),
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -234,24 +221,23 @@ internal fun LanguageSection(
     settings: AppSettings,
     viewModel: SettingsViewModel,
 ) {
-    SettingsCard {
-        Column(Modifier.padding(Dimens.md)) {
-            Text(
-                text = stringResource(R.string.settings_language),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            Spacer(Modifier.height(Dimens.xs))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.xs)) {
+    SettingsBlock(title = stringResource(R.string.settings_language)) {
+        SettingsCard {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth().padding(Dimens.md),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.xs),
+                verticalArrangement = Arrangement.spacedBy(Dimens.xs),
+            ) {
                 FilterChip(
                     selected = settings.language == null,
                     onClick = { viewModel.setLanguage(null) },
-                    label = { Text(stringResource(R.string.settings_language_system)) },
+                    label = { Text(stringResource(R.string.settings_language_system), maxLines = 1, softWrap = false) },
                 )
                 Languages.SUPPORTED.forEach { tag ->
                     FilterChip(
                         selected = settings.language == tag,
                         onClick = { viewModel.setLanguage(tag) },
-                        label = { Text(Languages.displayName(tag)) },
+                        label = { Text(Languages.displayName(tag), maxLines = 1, softWrap = false) },
                     )
                 }
             }

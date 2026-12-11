@@ -1,18 +1,20 @@
 package com.grabbit.ui.settings
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -35,9 +37,9 @@ import com.grabbit.core.Formatters
 import com.grabbit.core.UiValues
 import com.grabbit.data.settings.AppSettings
 import com.grabbit.data.settings.ThemeMode
-import com.grabbit.ui.components.ChipShelf
 import com.grabbit.ui.components.ExpressiveAlertDialog
 import com.grabbit.ui.components.ExpressiveSwitch
+import com.grabbit.ui.components.SectionHeader
 import com.grabbit.ui.theme.Dimens
 import kotlin.math.roundToInt
 
@@ -89,6 +91,17 @@ internal fun SwitchRow(
     }
 }
 
+@Composable
+internal fun SettingsBlock(
+    title: String,
+    content: @Composable () -> Unit,
+) {
+    Column(Modifier.fillMaxWidth()) {
+        SectionHeader(text = title)
+        content()
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun <T> ChipSetting(
@@ -98,17 +111,28 @@ internal fun <T> ChipSetting(
     label: @Composable (T) -> String,
     onSelect: (T) -> Unit,
 ) {
-    Column(Modifier.padding(horizontal = Dimens.md, vertical = Dimens.sm)) {
-        Text(text = title, style = MaterialTheme.typography.bodyLarge)
-        Spacer(Modifier.height(Dimens.xs))
-        ChipShelf(
-            options = options,
-            selectedOption = selected,
-            onSelectionChange = { if (it != null) onSelect(it) },
-            label = label,
-            selectionRequired = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
+    SettingsBlock(title = title) {
+        SettingsCard {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth().padding(Dimens.md),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.xs),
+                verticalArrangement = Arrangement.spacedBy(Dimens.xs),
+            ) {
+                options.forEach { option ->
+                    FilterChip(
+                        selected = option == selected,
+                        onClick = { onSelect(option) },
+                        label = {
+                            Text(
+                                text = label(option),
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        },
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -118,26 +142,26 @@ internal fun ConcurrencySetting(
     onChange: (Int) -> Unit,
 ) {
     var sliderValue by remember(value) { mutableFloatStateOf(value.toFloat()) }
-    Column(Modifier.padding(horizontal = Dimens.md, vertical = Dimens.sm)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = stringResource(R.string.settings_concurrent),
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = stringResource(R.string.settings_concurrent_value, sliderValue.roundToInt()),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-            )
+    SettingsBlock(title = stringResource(R.string.settings_concurrent)) {
+        SettingsCard {
+            Column(Modifier.padding(Dimens.md)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = stringResource(R.string.settings_concurrent_value, sliderValue.roundToInt()),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Slider(
+                    value = sliderValue,
+                    onValueChange = { sliderValue = it },
+                    valueRange = UiValues.MIN_DOWNLOADS.toFloat()..UiValues.MAX_DOWNLOADS.toFloat(),
+                    steps = UiValues.CONCURRENCY_SLIDER_STEPS,
+                    onValueChangeFinished = { onChange(sliderValue.roundToInt()) },
+                )
+            }
         }
-        Slider(
-            value = sliderValue,
-            onValueChange = { sliderValue = it },
-            valueRange = UiValues.MIN_DOWNLOADS.toFloat()..UiValues.MAX_DOWNLOADS.toFloat(),
-            steps = UiValues.CONCURRENCY_SLIDER_STEPS,
-            onValueChangeFinished = { onChange(sliderValue.roundToInt()) },
-        )
     }
 }
 
@@ -148,31 +172,34 @@ internal fun ValueRow(
     subtitle: String? = null,
     onClick: () -> Unit,
 ) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(MaterialTheme.shapes.medium)
-                .clickable(onClick = onClick)
-                .padding(Dimens.md),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(text = title, style = MaterialTheme.typography.bodyLarge)
-            if (subtitle != null) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+    SettingsBlock(title = title) {
+        SettingsCard {
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(MaterialTheme.shapes.medium)
+                        .clickable(onClick = onClick)
+                        .padding(Dimens.md),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    if (subtitle != null) {
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Text(
+                        text = value,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
-            Text(
-                text = value,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
         }
     }
 }
@@ -183,34 +210,34 @@ internal fun FolderRow(
     onPick: () -> Unit,
     onClear: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier.padding(Dimens.md),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(Icons.Rounded.Folder, contentDescription = null)
-        Spacer(Modifier.width(Dimens.sm))
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = stringResource(R.string.settings_save_folder),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            Text(
-                text =
-                    if (settings.hasCustomFolder) {
-                        stringResource(R.string.settings_save_folder_custom)
-                    } else {
-                        stringResource(R.string.settings_save_folder_system)
-                    },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        TextButton(onClick = onPick) {
-            Text(stringResource(R.string.settings_pick_folder))
-        }
-        if (settings.hasCustomFolder) {
-            TextButton(onClick = onClear) {
-                Text(stringResource(R.string.action_remove))
+    SettingsBlock(title = stringResource(R.string.settings_save_folder)) {
+        SettingsCard {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(Dimens.md),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Rounded.Folder, contentDescription = null)
+                Spacer(Modifier.width(Dimens.sm))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text =
+                            if (settings.hasCustomFolder) {
+                                stringResource(R.string.settings_save_folder_custom)
+                            } else {
+                                stringResource(R.string.settings_save_folder_system)
+                            },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                TextButton(onClick = onPick) {
+                    Text(stringResource(R.string.settings_pick_folder))
+                }
+                if (settings.hasCustomFolder) {
+                    TextButton(onClick = onClear) {
+                        Text(stringResource(R.string.action_remove))
+                    }
+                }
             }
         }
     }
@@ -222,25 +249,25 @@ internal fun ContrastSetting(
     onChange: (Double) -> Unit,
 ) {
     var sliderValue by remember(value) { mutableFloatStateOf(value.toFloat()) }
-    Column(Modifier.padding(horizontal = Dimens.md, vertical = Dimens.sm)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = stringResource(R.string.settings_contrast),
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = stringResource(R.string.queue_progress_percent, Formatters.percent(sliderValue)),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-            )
+    SettingsBlock(title = stringResource(R.string.settings_contrast)) {
+        SettingsCard {
+            Column(Modifier.padding(Dimens.md)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = stringResource(R.string.queue_progress_percent, Formatters.percent(sliderValue)),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Slider(
+                    value = sliderValue,
+                    onValueChange = { sliderValue = it },
+                    valueRange = CONTRAST_MIN..CONTRAST_MAX,
+                    onValueChangeFinished = { onChange(sliderValue.toDouble()) },
+                )
+            }
         }
-        Slider(
-            value = sliderValue,
-            onValueChange = { sliderValue = it },
-            valueRange = CONTRAST_MIN..CONTRAST_MAX,
-            onValueChangeFinished = { onChange(sliderValue.toDouble()) },
-        )
     }
 }
 

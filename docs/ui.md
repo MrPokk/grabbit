@@ -5,7 +5,7 @@ Compose Material 3, one activity, a flat navigation graph and a shared theme. Sc
 ## Entry and navigation
 
 - `MainActivity` is the only activity. It applies a stored language, handles the incoming link, and sets `GrabbitTheme` around `AppRoot`.
-- `ui/Routes.kt` holds every route constant: `DOWNLOAD`, `QUEUE`, `HISTORY`, `SETTINGS`, `CONVERT`. Do not put route strings anywhere else.
+- `ui/Routes.kt` holds every route constant: `DOWNLOAD`, `QUEUE`, `HISTORY`, `SETTINGS`, `SETTINGS_APPEARANCE`, `SETTINGS_LANGUAGE`, `SETTINGS_DOWNLOADS`, `SETTINGS_EXTRAS`, `SETTINGS_NETWORK`, `SETTINGS_UPDATES`, `SETTINGS_TOOLS`, `SETTINGS_ABOUT`, `CONVERT`. Do not put route strings anywhere else.
 - `AppRoot` builds the `Scaffold` and `NavHost` with `Routes.DOWNLOAD` as the start destination. `AppBottomBar` shows only on `DOWNLOAD`, `HISTORY` and `SETTINGS`; `QUEUE` and `CONVERT` are pushed screens with their own back handling.
 - Top-level navigation goes through `navigateToTopLevel`, which pops to the start destination so saved state is not restored for the tab being left. Use it for every bottom-bar destination.
 - Navigation transitions use `Motion.NavSpec` and `Motion.NavSlideSpec`. Do not hand-write a duration in a screen.
@@ -19,13 +19,19 @@ Compose Material 3, one activity, a flat navigation graph and a shared theme. Sc
 | Download / home | `ui/home/HomeScreen.kt`, `HomeSections.kt`, `HomeCards.kt`, `HomeSearch.kt`, `FormatSheet.kt`, `PlatformSelector.kt`, `HomeActions.kt`, `HomeViewModel.kt` |
 | Queue | `ui/queue/QueueScreen.kt`, `QueueSections.kt`, `QueueViewModel.kt` |
 | History | `ui/history/HistoryScreen.kt`, `HistoryViewModel.kt`, `HistoryListEntry.kt` |
-| Settings | `ui/settings/SettingsScreen.kt`, `SettingsSections.kt`, `SettingsMoreSections.kt`, `SettingsWidgets.kt`, `AppUpdateCard.kt`, `AppUpdateViewModel.kt`, `SettingsViewModel.kt` |
+| Settings | `ui/settings/SettingsScreen.kt`, `SettingsSubScreen.kt`, `SettingsSubscreens.kt`, `SettingsSections.kt`, `SettingsMoreSections.kt`, `SettingsWidgets.kt`, `AppUpdateCard.kt`, `AppUpdateViewModel.kt`, `SettingsViewModel.kt` |
 | Convert | `ui/convert/ConvertScreen.kt`, `ConvertSections.kt`, `ConvertViewModel.kt` |
 
 - One screen pairs `XxxScreen.kt` with `XxxViewModel.kt`. Split a screen over about 300 lines into same-package composables, not a new package.
 - ViewModels inject their `data`-layer dependencies through Hilt — a repository when one exists (`DownloadRepository`, `SettingsRepository`, ...), otherwise the `DAO` or engine directly (`HistoryDao`, `SavedFileDeleter`, `FfmpegRunner`, `MediaSaver`, `EngineRouter`, ...) — and expose `StateFlow` built with `stateInUi`. Screens collect with `collectAsStateWithLifecycle()`.
 - A composable takes state and lambdas. Do not call a repository, start a download or format a user string inside it.
 - `AppViewModel` owns app-wide settings and `QueueSummary`; the queue screen gets a shared `QueueViewModel` from `AppRoot`, so opening the floating overlay and the queue screen shows the same state.
+
+## Settings
+
+- Main Settings renders `Material3MenuGroup` rows for real subsections; rows have icon, title, short description and first/middle/last card rounding.
+- Current subsections: Appearance; Language; Downloads; Default extras; Network; Updates; Tools; About.
+- `SettingsSubScreen` renders back + subsection title. `SettingsBlock` renders a `SectionHeader` plus a grouped block. Chip and slider settings are single-line / whole-chip wrapping, never per-letter wrapping or clipped horizontal shelves.
 
 ## Theme and dimensions
 
