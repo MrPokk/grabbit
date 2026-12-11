@@ -3,9 +3,11 @@ package com.grabbit.ui.history
 import android.text.format.DateUtils
 import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -27,6 +29,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
@@ -39,6 +43,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,7 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
+import coil3.compose.rememberAsyncImagePainter
 import com.grabbit.R
 import com.grabbit.core.Formatters
 import com.grabbit.core.UiValues
@@ -70,6 +75,7 @@ import com.grabbit.ui.components.openSavedFile
 import com.grabbit.ui.components.shareSavedFile
 import com.grabbit.ui.components.showSavedFileInFolder
 import com.grabbit.ui.theme.Dimens
+import kotlinx.coroutines.launch
 
 private val HistoryThumbnailWidth = 88.dp
 
@@ -412,25 +418,35 @@ private fun PhotoGalleryDialog(
 ) {
     if (entries.isEmpty()) return
     val pagerState = rememberPagerState(pageCount = { entries.size })
+    val scrollScope = rememberCoroutineScope()
     var menuOpen by remember { mutableStateOf(false) }
     val currentPage = pagerState.currentPage.coerceIn(0, entries.size - 1)
     val current = entries[currentPage]
+    val hasMultiple = entries.size > 1
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize()) {
                 HorizontalPager(
                     state = pagerState,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(
+                                top = Dimens.iconLg + Dimens.sm,
+                                bottom =
+                                    if (hasMultiple) {
+                                        Dimens.iconButton + Dimens.md
+                                    } else {
+                                        Dimens.iconLg + Dimens.sm
+                                    },
+                                start = Dimens.sm,
+                                end = Dimens.sm,
+                            ),
                 ) { page ->
-                    AsyncImage(
-                        model = entries[page].uri,
+                    FittedRoundedImage(
+                        uri = entries[page].uri,
                         contentDescription = stringResource(R.string.cd_thumbnail),
-                        contentScale = ContentScale.Fit,
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .padding(vertical = Dimens.iconLg + Dimens.sm, horizontal = Dimens.sm),
                     )
                 }
                 Row(
@@ -463,7 +479,91 @@ private fun PhotoGalleryDialog(
                         Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_close))
                     }
                 }
+                if (hasMultiple) {
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .align(Alignment.BottomCenter)
+                                .padding(horizontal = Dimens.sm, vertical = Dimens.xs),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        IconButton(
+                            onClick = {
+                                scrollScope.launch { pagerState.animateScrollToPage(currentPage - 1) }
+                            },
+                            enabled = currentPage > 0,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.KeyboardArrowLeft,
+                                contentDescription = stringResource(R.string.photo_previous),
+                            )
+                        }
+                        IconButton(
+                            onClick = {
+                                scrollScope.launch { pagerState.animateScrollToPage(currentPage + 1) }
+                            },
+                            enabled = currentPage < entries.size - 1,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.KeyboardArrowRight,
+                                contentDescription = stringResource(R.string.photo_next),
+                            )
+                        }
+                    }
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun FittedRoundedImage(
+    uri: String,
+    contentDescription: String?,
+) {
+    val painter = rememberAsyncImagePainter(model = uri)
+    val shape = MaterialTheme.shapes.large
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center,
+    ) {
+        val intrinsic = painter.intrinsicSize
+        val canFit =
+            intrinsic.width.isFinite() &&
+                intrinsic.height.isFinite() &&
+                intrinsic.width > 0f &&
+                intrinsic.height > 0f &&
+                maxWidth.value > 0f &&
+                maxHeight.value > 0f
+        if (!canFit) {
+            Image(
+                painter = painter,
+                contentDescription = contentDescription,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxSize().clip(shape),
+            )
+            return@BoxWithConstraints
+        }
+
+        val imageAspect = intrinsic.width / intrinsic.height
+        val boxAspect = maxWidth.value / maxHeight.value
+        val (imageWidth, imageHeight) =
+            if (imageAspect > boxAspect) {
+                maxWidth to (maxWidth.value / imageAspect).dp
+            } else {
+                (maxHeight.value * imageAspect).dp to maxHeight
+            }
+        Image(
+            painter = painter,
+            contentDescription = contentDescription,
+            contentScale = ContentScale.Fit,
+            modifier =
+                Modifier
+                    .width(imageWidth)
+                    .height(imageHeight)
+                    .clip(shape),
+        )
     }
 }

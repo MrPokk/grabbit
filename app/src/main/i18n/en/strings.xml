@@ -129,6 +129,8 @@
     <string name="photo_download_sound">Download sound</string>
     <string name="photo_gallery_position">%1$d / %2$d</string>
     <string name="photo_image">Image</string>
+    <string name="photo_next">Next image</string>
+    <string name="photo_previous">Previous image</string>
     <string name="photo_sound">Sound</string>
     <string name="platform_instagram" translatable="false">Instagram</string>
     <string name="platform_tiktok" translatable="false">TikTok</string>
