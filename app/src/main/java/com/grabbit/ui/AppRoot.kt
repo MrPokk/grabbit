@@ -26,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -161,90 +162,13 @@ fun AppRoot(
                 ) {
                     HistoryScreen()
                 }
-                composable(
-                    route = Routes.SETTINGS,
-                    enterTransition = navEnter,
-                    exitTransition = navExit,
-                    popEnterTransition = navPopEnter,
-                    popExitTransition = navPopExit,
-                ) {
-                    SettingsScreen(onOpenSection = { route -> navController.navigate(route) })
-                }
-                composable(
-                    route = Routes.SETTINGS_APPEARANCE,
-                    enterTransition = navEnter,
-                    exitTransition = navExit,
-                    popEnterTransition = navPopEnter,
-                    popExitTransition = navPopExit,
-                ) {
-                    SettingsAppearanceScreen(onBack = { navController.popBackStack() })
-                }
-                composable(
-                    route = Routes.SETTINGS_LANGUAGE,
-                    enterTransition = navEnter,
-                    exitTransition = navExit,
-                    popEnterTransition = navPopEnter,
-                    popExitTransition = navPopExit,
-                ) {
-                    SettingsLanguageScreen(onBack = { navController.popBackStack() })
-                }
-                composable(
-                    route = Routes.SETTINGS_DOWNLOADS,
-                    enterTransition = navEnter,
-                    exitTransition = navExit,
-                    popEnterTransition = navPopEnter,
-                    popExitTransition = navPopExit,
-                ) {
-                    SettingsDownloadsScreen(onBack = { navController.popBackStack() })
-                }
-                composable(
-                    route = Routes.SETTINGS_EXTRAS,
-                    enterTransition = navEnter,
-                    exitTransition = navExit,
-                    popEnterTransition = navPopEnter,
-                    popExitTransition = navPopExit,
-                ) {
-                    SettingsExtrasScreen(onBack = { navController.popBackStack() })
-                }
-                composable(
-                    route = Routes.SETTINGS_NETWORK,
-                    enterTransition = navEnter,
-                    exitTransition = navExit,
-                    popEnterTransition = navPopEnter,
-                    popExitTransition = navPopExit,
-                ) {
-                    SettingsNetworkScreen(onBack = { navController.popBackStack() })
-                }
-                composable(
-                    route = Routes.SETTINGS_UPDATES,
-                    enterTransition = navEnter,
-                    exitTransition = navExit,
-                    popEnterTransition = navPopEnter,
-                    popExitTransition = navPopExit,
-                ) {
-                    SettingsUpdatesScreen(onBack = { navController.popBackStack() })
-                }
-                composable(
-                    route = Routes.SETTINGS_TOOLS,
-                    enterTransition = navEnter,
-                    exitTransition = navExit,
-                    popEnterTransition = navPopEnter,
-                    popExitTransition = navPopExit,
-                ) {
-                    SettingsToolsScreen(
-                        onBack = { navController.popBackStack() },
-                        onOpenConvert = { navController.navigate(Routes.CONVERT) },
-                    )
-                }
-                composable(
-                    route = Routes.SETTINGS_ABOUT,
-                    enterTransition = navEnter,
-                    exitTransition = navExit,
-                    popEnterTransition = navPopEnter,
-                    popExitTransition = navPopExit,
-                ) {
-                    SettingsAboutScreen(onBack = { navController.popBackStack() })
-                }
+                settingsRoutes(
+                    navController = navController,
+                    navEnter = navEnter,
+                    navExit = navExit,
+                    navPopEnter = navPopEnter,
+                    navPopExit = navPopExit,
+                )
                 composable(
                     route = Routes.CONVERT,
                     enterTransition = navEnter,
@@ -268,6 +192,99 @@ fun AppRoot(
                 )
             }
         }
+    }
+}
+
+private fun NavGraphBuilder.settingsRoutes(
+    navController: NavController,
+    navEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition,
+    navExit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition,
+    navPopEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition,
+    navPopExit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition,
+) {
+    composable(
+        route = Routes.SETTINGS,
+        enterTransition = navEnter,
+        exitTransition = navExit,
+        popEnterTransition = navPopEnter,
+        popExitTransition = navPopExit,
+    ) {
+        SettingsScreen(onOpenSection = { route -> navController.navigate(route) })
+    }
+    composable(
+        route = Routes.SETTINGS_APPEARANCE,
+        enterTransition = navEnter,
+        exitTransition = navExit,
+        popEnterTransition = navPopEnter,
+        popExitTransition = navPopExit,
+    ) {
+        SettingsAppearanceScreen(onBack = { navController.popBackStack() })
+    }
+    composable(
+        route = Routes.SETTINGS_LANGUAGE,
+        enterTransition = navEnter,
+        exitTransition = navExit,
+        popEnterTransition = navPopEnter,
+        popExitTransition = navPopExit,
+    ) {
+        SettingsLanguageScreen(onBack = { navController.popBackStack() })
+    }
+    composable(
+        route = Routes.SETTINGS_DOWNLOADS,
+        enterTransition = navEnter,
+        exitTransition = navExit,
+        popEnterTransition = navPopEnter,
+        popExitTransition = navPopExit,
+    ) {
+        SettingsDownloadsScreen(onBack = { navController.popBackStack() })
+    }
+    composable(
+        route = Routes.SETTINGS_EXTRAS,
+        enterTransition = navEnter,
+        exitTransition = navExit,
+        popEnterTransition = navPopEnter,
+        popExitTransition = navPopExit,
+    ) {
+        SettingsExtrasScreen(onBack = { navController.popBackStack() })
+    }
+    composable(
+        route = Routes.SETTINGS_NETWORK,
+        enterTransition = navEnter,
+        exitTransition = navExit,
+        popEnterTransition = navPopEnter,
+        popExitTransition = navPopExit,
+    ) {
+        SettingsNetworkScreen(onBack = { navController.popBackStack() })
+    }
+    composable(
+        route = Routes.SETTINGS_UPDATES,
+        enterTransition = navEnter,
+        exitTransition = navExit,
+        popEnterTransition = navPopEnter,
+        popExitTransition = navPopExit,
+    ) {
+        SettingsUpdatesScreen(onBack = { navController.popBackStack() })
+    }
+    composable(
+        route = Routes.SETTINGS_TOOLS,
+        enterTransition = navEnter,
+        exitTransition = navExit,
+        popEnterTransition = navPopEnter,
+        popExitTransition = navPopExit,
+    ) {
+        SettingsToolsScreen(
+            onBack = { navController.popBackStack() },
+            onOpenConvert = { navController.navigate(Routes.CONVERT) },
+        )
+    }
+    composable(
+        route = Routes.SETTINGS_ABOUT,
+        enterTransition = navEnter,
+        exitTransition = navExit,
+        popEnterTransition = navPopEnter,
+        popExitTransition = navPopExit,
+    ) {
+        SettingsAboutScreen(onBack = { navController.popBackStack() })
     }
 }
 
