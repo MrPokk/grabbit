@@ -70,7 +70,7 @@ fun HomeScreen(
                     end = Dimens.screenHorizontal,
                     top = Dimens.xxs,
                 ),
-            verticalArrangement = Arrangement.spacedBy(Dimens.xxs),
+            verticalArrangement = Arrangement.spacedBy(if (state.searchResults.isNotEmpty()) Dimens.md else Dimens.sm),
         ) {
             homeMediaContent(
                 state = state,
