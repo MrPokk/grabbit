@@ -38,10 +38,14 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -59,6 +63,8 @@ import com.grabbit.ui.theme.ComponentShapes
 import com.grabbit.ui.theme.Dimens
 
 private val PlaylistThumbnailWidth = 72.dp
+
+private val SearchBorderWidth = 1.dp
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -79,6 +85,7 @@ internal fun UrlCard(
     val searchMode = selectedPlatform != null
     val platformName = selectedPlatform?.let { stringResource(it.labelRes) }
     val busy = loading || searching
+    var fieldFocused by remember { mutableStateOf(false) }
     SharedTransitionLayout(modifier = modifier) {
         Column(
             modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background),
@@ -95,7 +102,21 @@ internal fun UrlCard(
                 Surface(
                     modifier = Modifier.fillMaxWidth().height(Dimens.iconLg),
                     shape = RoundedCornerShape(ComponentShapes.SearchExteriorCornerRadius),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    color =
+                        if (fieldFocused) {
+                            MaterialTheme.colorScheme.surfaceContainerHighest
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerHigh
+                        },
+                    border =
+                        androidx.compose.foundation.BorderStroke(
+                            SearchBorderWidth,
+                            if (fieldFocused) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.outlineVariant
+                            },
+                        ),
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = Dimens.md, vertical = Dimens.xs),
@@ -108,7 +129,11 @@ internal fun UrlCard(
                         BasicTextField(
                             value = url,
                             onValueChange = onUrlChange,
-                            modifier = Modifier.weight(1f).padding(horizontal = Dimens.xs),
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .padding(horizontal = Dimens.xs)
+                                    .onFocusChanged { fieldFocused = it.isFocused },
                             singleLine = true,
                             textStyle =
                                 MaterialTheme.typography.bodyLarge.copy(

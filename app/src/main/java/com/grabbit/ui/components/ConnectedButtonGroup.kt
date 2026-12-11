@@ -2,7 +2,6 @@
 
 package com.grabbit.ui.components
 
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
@@ -10,7 +9,7 @@ import androidx.compose.material3.ButtonGroupScope
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 
 @Composable
@@ -37,39 +36,32 @@ fun <T> ConnectedSegmentedGroup(
     enabled: Boolean = true,
 ) {
     val haptic = rememberGrabbitHaptics()
-    ButtonGroup(
-        overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+    androidx.compose.foundation.layout.Row(
         modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         options.forEachIndexed { index, option ->
-            customItem(
-                buttonGroupContent = {
-                    val interactionSource = remember { MutableInteractionSource() }
-                    val shapes =
-                        when (index) {
-                            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                            options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                        }
-                    ToggleButton(
-                        checked = option == selected,
-                        onCheckedChange = { checked ->
-                            if (checked) {
-                                haptic.segmentTick()
-                                onSelect(option)
-                            }
-                        },
-                        enabled = enabled,
-                        shapes = shapes,
-                        interactionSource = interactionSource,
-                        modifier = Modifier.animateWidth(interactionSource),
-                    ) {
-                        label(option)
+            val shapes =
+                when (index) {
+                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                }
+            ToggleButton(
+                checked = option == selected,
+                onCheckedChange = { checked ->
+                    if (checked) {
+                        haptic.segmentTick()
+                        onSelect(option)
                     }
                 },
-                menuContent = { },
-            )
+                enabled = enabled,
+                shapes = shapes,
+                modifier = Modifier.weight(1f),
+            ) {
+                label(option)
+            }
         }
     }
 }

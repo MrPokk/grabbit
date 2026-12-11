@@ -14,12 +14,7 @@ fun ColorScheme.pureBlack(): ColorScheme =
         surface = Color.Black,
         background = Color.Black,
         surfaceDim = Color.Black,
-        surfaceBright = Color.Black,
+        // Keep generated surfaceContainer* levels so cards, fields, lists and panels stay visible on pure black.
         surfaceContainerLowest = Color.Black,
-        surfaceContainerLow = Color.Black,
-        surfaceContainer = Color.Black,
-        surfaceContainerHigh = Color.Black,
-        surfaceContainerHighest = Color.Black,
-        surfaceVariant = Color.Black,
         surfaceTint = Color.Black,
     )

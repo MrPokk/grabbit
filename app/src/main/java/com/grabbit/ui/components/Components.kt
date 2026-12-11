@@ -25,6 +25,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -45,6 +46,7 @@ import coil3.compose.AsyncImage
 import com.grabbit.R
 import com.grabbit.core.AppError
 import com.grabbit.core.UiValues
+import com.grabbit.ui.theme.ComponentShapes
 import com.grabbit.ui.theme.Dimens
 import com.grabbit.ui.theme.Motion
 import kotlin.math.roundToInt
@@ -99,36 +101,43 @@ fun EmptyState(
             fadeOut(animationSpec = Motion.EmptyStateSpec) +
                 slideOutVertically(animationSpec = Motion.EmptyStateSlideSpec) { _ -> slidePx },
     ) {
-        Column(
+        Surface(
             modifier =
                 modifier
                     .fillMaxSize()
-                    .padding(Dimens.xl),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+                    .padding(Dimens.md),
+            shape = ComponentShapes.CardShape,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurface,
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(Dimens.iconLg),
-            )
-            Spacer(Modifier.height(Dimens.md))
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLargeEmphasized,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.height(Dimens.xs))
-            Text(
-                text = body,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-            if (action != null) {
-                Spacer(Modifier.height(Dimens.lg))
-                action()
+            Column(
+                modifier = Modifier.fillMaxSize().padding(Dimens.xl),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(Dimens.iconLg),
+                )
+                Spacer(Modifier.height(Dimens.md))
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLargeEmphasized,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(Modifier.height(Dimens.xs))
+                Text(
+                    text = body,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+                if (action != null) {
+                    Spacer(Modifier.height(Dimens.lg))
+                    action()
+                }
             }
         }
     }

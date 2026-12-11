@@ -8,9 +8,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.ClosedCaption
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +29,9 @@ import com.grabbit.data.extract.ExtractionEnginePreference
 import com.grabbit.data.settings.AppSettings
 import com.grabbit.data.settings.ThemeMode
 import com.grabbit.ui.components.ConnectedSegmentedGroup
+import com.grabbit.ui.components.ExpressiveSwitch
+import com.grabbit.ui.components.Material3MenuGroup
+import com.grabbit.ui.components.Material3MenuItemData
 import com.grabbit.ui.theme.Dimens
 import com.grabbit.ui.theme.MetrolistPaletteStyles
 
@@ -171,31 +180,52 @@ internal fun ExtrasSection(
     settings: AppSettings,
     viewModel: SettingsViewModel,
 ) {
-    SettingsCard {
-        SwitchRow(
-            title = stringResource(R.string.settings_embed_thumbnail),
-            checked = settings.embedThumbnail,
-            onCheckedChange = viewModel::setEmbedThumbnail,
-        )
-        HorizontalDivider()
-        SwitchRow(
-            title = stringResource(R.string.settings_embed_metadata),
-            checked = settings.embedMetadata,
-            onCheckedChange = viewModel::setEmbedMetadata,
-        )
-        HorizontalDivider()
-        SwitchRow(
-            title = stringResource(R.string.settings_subtitles),
-            checked = settings.subtitles,
-            onCheckedChange = viewModel::setSubtitles,
-        )
-        HorizontalDivider()
-        SwitchRow(
-            title = stringResource(R.string.settings_sponsorblock),
-            checked = settings.sponsorBlock,
-            onCheckedChange = viewModel::setSponsorBlock,
-        )
-    }
+    Material3MenuGroup(
+        items =
+            listOf(
+                Material3MenuItemData(
+                    icon = { Icon(Icons.Rounded.Image, contentDescription = null) },
+                    title = { Text(stringResource(R.string.settings_embed_thumbnail)) },
+                    trailingContent = {
+                        ExpressiveSwitch(
+                            checked = settings.embedThumbnail,
+                            onCheckedChange = viewModel::setEmbedThumbnail,
+                        )
+                    },
+                ),
+                Material3MenuItemData(
+                    icon = { Icon(Icons.Rounded.Description, contentDescription = null) },
+                    title = { Text(stringResource(R.string.settings_embed_metadata)) },
+                    trailingContent = {
+                        ExpressiveSwitch(
+                            checked = settings.embedMetadata,
+                            onCheckedChange = viewModel::setEmbedMetadata,
+                        )
+                    },
+                ),
+                Material3MenuItemData(
+                    icon = { Icon(Icons.Rounded.ClosedCaption, contentDescription = null) },
+                    title = { Text(stringResource(R.string.settings_subtitles)) },
+                    trailingContent = {
+                        ExpressiveSwitch(
+                            checked = settings.subtitles,
+                            onCheckedChange = viewModel::setSubtitles,
+                        )
+                    },
+                ),
+                Material3MenuItemData(
+                    icon = { Icon(Icons.Rounded.Block, contentDescription = null) },
+                    title = { Text(stringResource(R.string.settings_sponsorblock)) },
+                    trailingContent = {
+                        ExpressiveSwitch(
+                            checked = settings.sponsorBlock,
+                            onCheckedChange = viewModel::setSponsorBlock,
+                        )
+                    },
+                ),
+            ),
+        modifier = Modifier.padding(horizontal = Dimens.md),
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)

@@ -1,9 +1,12 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.grabbit.ui.queue
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,7 +19,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
@@ -27,9 +29,9 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -62,9 +64,6 @@ import kotlinx.coroutines.delay
 private val TaskThumbnailWidth = 88.dp
 
 private const val TASK_TITLE_MAX_LINES = 2
-
-private val taskActionButtonModifier =
-    Modifier.sizeIn(minWidth = Dimens.iconButton, minHeight = Dimens.iconButton)
 
 internal data class TaskCallbacks(
     val onPause: () -> Unit,
@@ -169,12 +168,13 @@ internal fun TaskCard(
                             Modifier
                                 .width(TaskThumbnailWidth)
                                 .aspectRatio(UiValues.THUMBNAIL_ASPECT_RATIO),
+                        shape = ComponentShapes.SmallThumbnailShape,
                     )
                     Spacer(Modifier.width(Dimens.sm))
                     Column(Modifier.weight(1f)) {
                         WordTruncatedText(
                             text = task.title,
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleMediumEmphasized,
                             maxLines = TASK_TITLE_MAX_LINES,
                         )
                         Spacer(Modifier.height(Dimens.xxs))
@@ -190,21 +190,23 @@ internal fun TaskCard(
                             )
                         }
                     }
-                    Crossfade(
-                        targetState = task.status,
-                        animationSpec = Motion.StatusChangeSpec,
-                        label = "taskActionIcon",
-                    ) { status ->
-                        TaskActions(
-                            task = task.copy(status = status),
-                            callbacks = callbacks,
-                            onMore = onMore,
-                        )
-                    }
                 }
 
-                if (task.status.isActive) {
+                if (task.status.isActive || task.status == TaskStatus.PAUSED) {
                     TaskProgressRow(task = task)
+                }
+
+                Spacer(Modifier.height(Dimens.sm))
+                Crossfade(
+                    targetState = task.status,
+                    animationSpec = Motion.StatusChangeSpec,
+                    label = "taskActions",
+                ) { status ->
+                    TaskActions(
+                        task = task.copy(status = status),
+                        callbacks = callbacks,
+                        onMore = onMore,
+                    )
                 }
 
                 TaskCardFooter(task = task)
@@ -244,6 +246,8 @@ private fun TaskCardFooter(task: DownloadTask) {
                 text = name,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
         }
     }
@@ -318,50 +322,123 @@ internal fun TaskActions(
 ) {
     val haptic = rememberGrabbitHaptics()
 
-    fun hapticClick(action: () -> Unit): () -> Unit =
+    fun click(action: () -> Unit): () -> Unit =
         {
             haptic.press()
             action()
         }
-    Row {
+    val horizontalArrangement = Arrangement.spacedBy(Dimens.xs)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = horizontalArrangement,
+    ) {
         when (task.status) {
             TaskStatus.QUEUED, TaskStatus.PREPARING, TaskStatus.DOWNLOADING, TaskStatus.SAVING -> {
-                IconButton(onClick = hapticClick(callbacks.onPause), modifier = taskActionButtonModifier) {
-                    Icon(Icons.Rounded.Pause, contentDescription = stringResource(R.string.action_pause))
-                }
-                IconButton(onClick = hapticClick(callbacks.onCancel), modifier = taskActionButtonModifier) {
-                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_cancel))
-                }
+                QueueMenuActionButton(
+                    icon = Icons.Rounded.Pause,
+                    title = stringResource(R.string.action_pause),
+                    onClick = click(callbacks.onPause),
+                    modifier = Modifier.weight(1f),
+                )
+                QueueMenuActionButton(
+                    icon = Icons.Rounded.Close,
+                    title = stringResource(R.string.action_cancel),
+                    onClick = click(callbacks.onCancel),
+                    modifier = Modifier.weight(1f),
+                )
             }
 
             TaskStatus.PAUSED -> {
-                IconButton(onClick = hapticClick(callbacks.onResume), modifier = taskActionButtonModifier) {
-                    Icon(Icons.Rounded.PlayArrow, contentDescription = stringResource(R.string.action_resume))
-                }
-                IconButton(onClick = hapticClick(callbacks.onCancel), modifier = taskActionButtonModifier) {
-                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_cancel))
-                }
+                QueueMenuActionButton(
+                    icon = Icons.Rounded.PlayArrow,
+                    title = stringResource(R.string.action_resume),
+                    onClick = click(callbacks.onResume),
+                    modifier = Modifier.weight(1f),
+                )
+                QueueMenuActionButton(
+                    icon = Icons.Rounded.Close,
+                    title = stringResource(R.string.action_cancel),
+                    onClick = click(callbacks.onCancel),
+                    modifier = Modifier.weight(1f),
+                )
             }
 
             TaskStatus.FAILED -> {
-                IconButton(onClick = hapticClick(callbacks.onRetry), modifier = taskActionButtonModifier) {
-                    Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.action_retry))
-                }
-                IconButton(onClick = hapticClick(callbacks.onRemove), modifier = taskActionButtonModifier) {
-                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_remove))
-                }
+                QueueMenuActionButton(
+                    icon = Icons.Rounded.Refresh,
+                    title = stringResource(R.string.action_retry),
+                    onClick = click(callbacks.onRetry),
+                    modifier = Modifier.weight(1f),
+                )
+                QueueMenuActionButton(
+                    icon = Icons.Rounded.Close,
+                    title = stringResource(R.string.action_remove),
+                    onClick = click(callbacks.onRemove),
+                    modifier = Modifier.weight(1f),
+                )
             }
 
             TaskStatus.COMPLETED, TaskStatus.CANCELLED -> {
                 if (onMore != null) {
-                    IconButton(onClick = hapticClick(onMore), modifier = taskActionButtonModifier) {
-                        Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.cd_more))
-                    }
+                    QueueMenuActionButton(
+                        icon = Icons.Rounded.MoreVert,
+                        title = stringResource(R.string.cd_more),
+                        onClick = click(onMore),
+                        modifier = Modifier.weight(1f),
+                    )
                 }
-                IconButton(onClick = hapticClick(callbacks.onRemove), modifier = taskActionButtonModifier) {
-                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_remove))
-                }
+                QueueMenuActionButton(
+                    icon = Icons.Rounded.Close,
+                    title = stringResource(R.string.action_remove),
+                    onClick = click(callbacks.onRemove),
+                    modifier = Modifier.weight(1f),
+                )
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun QueueMenuActionButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
+) {
+    val shape = ComponentShapes.MenuGroupShape
+    Surface(
+        shape = shape,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier =
+            modifier
+                .clip(shape)
+                .then(
+                    if (onLongClick != null) {
+                        Modifier.combinedClickable(
+                            onClick = onClick,
+                            onLongClick = { onLongClick() },
+                        )
+                    } else {
+                        Modifier.clickable(onClick = onClick)
+                    },
+                ),
+    ) {
+        Column(
+            modifier = Modifier.padding(Dimens.sm),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Icon(icon, contentDescription = null)
+            Spacer(Modifier.height(Dimens.xxs))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            )
         }
     }
 }

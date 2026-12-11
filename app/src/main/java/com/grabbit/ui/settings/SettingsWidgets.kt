@@ -35,7 +35,7 @@ import com.grabbit.core.Formatters
 import com.grabbit.core.UiValues
 import com.grabbit.data.settings.AppSettings
 import com.grabbit.data.settings.ThemeMode
-import com.grabbit.ui.components.ConnectedSegmentedGroup
+import com.grabbit.ui.components.ChipShelf
 import com.grabbit.ui.components.ExpressiveAlertDialog
 import com.grabbit.ui.components.ExpressiveSwitch
 import com.grabbit.ui.theme.Dimens
@@ -101,11 +101,12 @@ internal fun <T> ChipSetting(
     Column(Modifier.padding(horizontal = Dimens.md, vertical = Dimens.sm)) {
         Text(text = title, style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.height(Dimens.xs))
-        ConnectedSegmentedGroup(
+        ChipShelf(
             options = options,
-            selected = selected,
-            onSelect = onSelect,
-            label = { option -> Text(label(option)) },
+            selectedOption = selected,
+            onSelectionChange = { if (it != null) onSelect(it) },
+            label = label,
+            selectionRequired = true,
             modifier = Modifier.fillMaxWidth(),
         )
     }

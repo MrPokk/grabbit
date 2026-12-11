@@ -56,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
@@ -92,7 +93,80 @@ import com.grabbit.ui.theme.ComponentShapes
 import com.grabbit.ui.theme.Dimens
 import kotlinx.coroutines.launch
 
-private val HistoryThumbnailWidth = 88.dp
+private val HistoryThumbnailWidth = 56.dp
+
+private val SearchBorderWidth = 1.dp
+
+@Composable
+private fun HistorySearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onClear: () -> Unit,
+    focused: Boolean,
+    onFocusedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(ComponentShapes.SearchExteriorCornerRadius),
+        color =
+            if (focused) {
+                MaterialTheme.colorScheme.surfaceContainerHighest
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            },
+        border =
+            androidx.compose.foundation.BorderStroke(
+                SearchBorderWidth,
+                if (focused) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.outlineVariant
+                },
+            ),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = Dimens.md, vertical = Dimens.xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                Icons.Rounded.Search,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            BasicTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .padding(horizontal = Dimens.xs)
+                        .onFocusChanged { onFocusedChange(it.isFocused) },
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                decorationBox = { inner ->
+                    if (query.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.history_search),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    inner()
+                },
+            )
+            if (query.isNotEmpty()) {
+                IconButton(onClick = onClear) {
+                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.cd_clear))
+                }
+            }
+        }
+    }
+}
 
 @Composable
 fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
@@ -100,6 +174,7 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
     val query by viewModel.query.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    var searchFocused by remember { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var pendingDelete by remember { mutableStateOf<PendingHistoryDelete?>(null) }
 
@@ -115,52 +190,18 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
             title = stringResource(R.string.history_title),
             scrollBehavior = scrollBehavior,
         )
-        Surface(
+        HistorySearchField(
+            query = query,
+            onQueryChange = viewModel::setQuery,
+            onClear = { viewModel.setQuery("") },
+            focused = searchFocused,
+            onFocusedChange = { searchFocused = it },
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .padding(start = Dimens.md, top = Dimens.md, end = Dimens.md, bottom = Dimens.xs)
                     .height(Dimens.iconLg),
-            shape = RoundedCornerShape(ComponentShapes.SearchExteriorCornerRadius),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = Dimens.md, vertical = Dimens.xs),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    Icons.Rounded.Search,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                BasicTextField(
-                    value = query,
-                    onValueChange = viewModel::setQuery,
-                    modifier = Modifier.weight(1f).padding(horizontal = Dimens.xs),
-                    singleLine = true,
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    decorationBox = { inner ->
-                        if (query.isEmpty()) {
-                            Text(
-                                text = stringResource(R.string.history_search),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodyLarge,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                        inner()
-                    },
-                )
-                if (query.isNotEmpty()) {
-                    IconButton(onClick = { viewModel.setQuery("") }) {
-                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.cd_clear))
-                    }
-                }
-            }
-        }
+        )
 
         if (items.isEmpty()) {
             EmptyState(
@@ -307,6 +348,7 @@ private fun HistoryRow(
                     Modifier
                         .width(HistoryThumbnailWidth)
                         .aspectRatio(UiValues.THUMBNAIL_ASPECT_RATIO),
+                shape = ComponentShapes.SmallThumbnailShape,
             )
             Spacer(Modifier.width(Dimens.sm))
             Column(Modifier.weight(1f)) {
@@ -403,6 +445,7 @@ private fun HistoryPhotoGroupRow(
                     Modifier
                         .width(HistoryThumbnailWidth)
                         .aspectRatio(UiValues.THUMBNAIL_ASPECT_RATIO),
+                shape = ComponentShapes.SmallThumbnailShape,
             )
             Spacer(Modifier.width(Dimens.sm))
             Column(Modifier.weight(1f)) {
