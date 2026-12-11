@@ -36,6 +36,7 @@ fun <T> ConnectedSegmentedGroup(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    val haptic = rememberGrabbitHaptics()
     ButtonGroup(
         overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
@@ -53,7 +54,12 @@ fun <T> ConnectedSegmentedGroup(
                         }
                     ToggleButton(
                         checked = option == selected,
-                        onCheckedChange = { checked -> if (checked) onSelect(option) },
+                        onCheckedChange = { checked ->
+                            if (checked) {
+                                haptic.segmentTick()
+                                onSelect(option)
+                            }
+                        },
                         enabled = enabled,
                         shapes = shapes,
                         interactionSource = interactionSource,

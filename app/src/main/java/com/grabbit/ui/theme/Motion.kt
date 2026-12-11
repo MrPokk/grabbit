@@ -34,9 +34,13 @@ object Motion {
     val PopupExitStiffness: Float = 600f
     val PopupScaleIn: Float = 0.85f
     val PopupScaleOut: Float = 0.85f
+    val PopupMotionScaleIn: Float = 0.95f
+    val PopupMotionScaleOut: Float = 0.95f
 
     val NavScaleIn: Float = 0.96f
     val NavScaleOut: Float = 0.96f
+    val FloatingNavDampingRatio: Float = 0.9f
+    val FloatingNavStiffness: Float = 700f
 
     fun <T> spatialFast(): SpringSpec<T> =
         spring(dampingRatio = SpatialFastDampingRatio, stiffness = SpatialFastStiffness)
@@ -55,6 +59,10 @@ object Motion {
 
     fun <T> effectsSlow(): SpringSpec<T> =
         spring(dampingRatio = EffectsSlowDampingRatio, stiffness = EffectsSlowStiffness)
+
+    fun <T> popupEnter(): SpringSpec<T> = spring(dampingRatio = PopupEnterDampingRatio, stiffness = PopupEnterStiffness)
+
+    fun <T> popupExit(): SpringSpec<T> = spring(dampingRatio = PopupExitDampingRatio, stiffness = PopupExitStiffness)
 
     val StandardEasing: Easing = FastOutSlowInEasing
 

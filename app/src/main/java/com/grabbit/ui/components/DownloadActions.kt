@@ -19,7 +19,6 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -54,7 +53,7 @@ fun DownloadActionsMenu(
     onDismiss: () -> Unit,
     callbacks: DownloadActionsCallbacks,
 ) {
-    DropdownMenu(
+    ExpressiveDropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismiss,
         shape = ComponentShapes.MenuExteriorShape,

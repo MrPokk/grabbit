@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.grabbit.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
@@ -114,7 +116,7 @@ fun EmptyState(
             Spacer(Modifier.height(Dimens.md))
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleLargeEmphasized,
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(Dimens.xs))
@@ -210,7 +212,7 @@ fun SectionHeader(
 ) {
     Text(
         text = text,
-        style = MaterialTheme.typography.titleSmall,
+        style = MaterialTheme.typography.titleSmallEmphasized,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.padding(start = Dimens.lg, end = Dimens.lg, top = Dimens.lg, bottom = Dimens.xs),
     )

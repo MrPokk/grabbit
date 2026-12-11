@@ -17,9 +17,16 @@ fun ExpressiveSwitch(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    val haptic = rememberGrabbitHaptics()
     Switch(
         checked = checked,
-        onCheckedChange = onCheckedChange,
+        onCheckedChange =
+            onCheckedChange?.let { onChange ->
+                { value ->
+                    haptic.toggle(value)
+                    onChange(value)
+                }
+            },
         modifier = modifier,
         enabled = enabled,
         thumbContent = {
