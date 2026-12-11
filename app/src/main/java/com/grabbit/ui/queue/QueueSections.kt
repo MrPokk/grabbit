@@ -53,6 +53,7 @@ import com.grabbit.ui.components.DownloadActionsCallbacks
 import com.grabbit.ui.components.DownloadActionsMenu
 import com.grabbit.ui.components.Thumbnail
 import com.grabbit.ui.components.WordTruncatedText
+import com.grabbit.ui.components.rememberGrabbitHaptics
 import com.grabbit.ui.theme.ComponentShapes
 import com.grabbit.ui.theme.Dimens
 import com.grabbit.ui.theme.Motion
@@ -126,6 +127,7 @@ internal fun TaskCard(
         animationSpec = Motion.StatusColorSpec,
         label = "taskCardColor",
     )
+    val haptic = rememberGrabbitHaptics()
     val openMenu = { menuOpen = true }
     val onMore = if (canOpen) openMenu else null
     val cardModifier =
@@ -138,8 +140,12 @@ internal fun TaskCard(
             }.then(
                 if (canOpen) {
                     Modifier.combinedClickable(
-                        onClick = openMenu,
+                        onClick = {
+                            haptic.press()
+                            openMenu()
+                        },
                         onLongClick = {
+                            haptic.longPress()
                             menuOpen = false
                             callbacks.onShare()
                         },
@@ -310,42 +316,49 @@ internal fun TaskActions(
     callbacks: TaskCallbacks,
     onMore: (() -> Unit)?,
 ) {
+    val haptic = rememberGrabbitHaptics()
+
+    fun hapticClick(action: () -> Unit): () -> Unit =
+        {
+            haptic.press()
+            action()
+        }
     Row {
         when (task.status) {
             TaskStatus.QUEUED, TaskStatus.PREPARING, TaskStatus.DOWNLOADING, TaskStatus.SAVING -> {
-                IconButton(onClick = callbacks.onPause, modifier = taskActionButtonModifier) {
+                IconButton(onClick = hapticClick(callbacks.onPause), modifier = taskActionButtonModifier) {
                     Icon(Icons.Rounded.Pause, contentDescription = stringResource(R.string.action_pause))
                 }
-                IconButton(onClick = callbacks.onCancel, modifier = taskActionButtonModifier) {
+                IconButton(onClick = hapticClick(callbacks.onCancel), modifier = taskActionButtonModifier) {
                     Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_cancel))
                 }
             }
 
             TaskStatus.PAUSED -> {
-                IconButton(onClick = callbacks.onResume, modifier = taskActionButtonModifier) {
+                IconButton(onClick = hapticClick(callbacks.onResume), modifier = taskActionButtonModifier) {
                     Icon(Icons.Rounded.PlayArrow, contentDescription = stringResource(R.string.action_resume))
                 }
-                IconButton(onClick = callbacks.onCancel, modifier = taskActionButtonModifier) {
+                IconButton(onClick = hapticClick(callbacks.onCancel), modifier = taskActionButtonModifier) {
                     Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_cancel))
                 }
             }
 
             TaskStatus.FAILED -> {
-                IconButton(onClick = callbacks.onRetry, modifier = taskActionButtonModifier) {
+                IconButton(onClick = hapticClick(callbacks.onRetry), modifier = taskActionButtonModifier) {
                     Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.action_retry))
                 }
-                IconButton(onClick = callbacks.onRemove, modifier = taskActionButtonModifier) {
+                IconButton(onClick = hapticClick(callbacks.onRemove), modifier = taskActionButtonModifier) {
                     Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_remove))
                 }
             }
 
             TaskStatus.COMPLETED, TaskStatus.CANCELLED -> {
                 if (onMore != null) {
-                    IconButton(onClick = onMore, modifier = taskActionButtonModifier) {
+                    IconButton(onClick = hapticClick(onMore), modifier = taskActionButtonModifier) {
                         Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.cd_more))
                     }
                 }
-                IconButton(onClick = callbacks.onRemove, modifier = taskActionButtonModifier) {
+                IconButton(onClick = hapticClick(callbacks.onRemove), modifier = taskActionButtonModifier) {
                     Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_remove))
                 }
             }

@@ -1,3 +1,9 @@
+@file:OptIn(
+    androidx.compose.material3.ExperimentalMaterial3Api::class,
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+    androidx.compose.foundation.ExperimentalFoundationApi::class,
+)
+
 package com.grabbit.ui.history
 
 import android.text.format.DateUtils
@@ -23,6 +29,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -38,6 +45,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,6 +57,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -65,15 +74,18 @@ import com.grabbit.R
 import com.grabbit.core.Formatters
 import com.grabbit.core.UiValues
 import com.grabbit.data.db.HistoryEntity
+import com.grabbit.ui.components.CollapsingTopAppBar
 import com.grabbit.ui.components.DeleteConfirmationDialog
 import com.grabbit.ui.components.DeleteMode
 import com.grabbit.ui.components.DownloadActionsCallbacks
 import com.grabbit.ui.components.DownloadActionsMenu
 import com.grabbit.ui.components.EmptyState
+import com.grabbit.ui.components.GroupedListItem
 import com.grabbit.ui.components.ListItemTransition
 import com.grabbit.ui.components.PhotoPagerControls
 import com.grabbit.ui.components.Thumbnail
 import com.grabbit.ui.components.openSavedFile
+import com.grabbit.ui.components.rememberGrabbitHaptics
 import com.grabbit.ui.components.shareSavedFile
 import com.grabbit.ui.components.showSavedFileInFolder
 import com.grabbit.ui.theme.ComponentShapes
@@ -88,6 +100,7 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
     val query by viewModel.query.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var pendingDelete by remember { mutableStateOf<PendingHistoryDelete?>(null) }
 
     LaunchedEffect(message) {
@@ -98,6 +111,10 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
     }
 
     Column(Modifier.fillMaxSize()) {
+        CollapsingTopAppBar(
+            title = stringResource(R.string.history_title),
+            scrollBehavior = scrollBehavior,
+        )
         Surface(
             modifier =
                 Modifier
@@ -157,50 +174,61 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
         } else {
             LazyColumn(
                 modifier =
-                    Modifier.fillMaxSize(),
+                    Modifier
+                        .fillMaxSize()
+                        .nestedScroll(scrollBehavior.nestedScrollConnection),
                 contentPadding = PaddingValues(start = Dimens.md, end = Dimens.md, bottom = Dimens.xl),
                 verticalArrangement = Arrangement.spacedBy(Dimens.xs),
             ) {
-                items(historyListEntries(items), key = { it.key }) { entry ->
+                itemsIndexed(historyListEntries(items), key = { _, entry -> entry.key }) { index, entry ->
+                    val totalCount = historyListEntries(items).size
                     ListItemTransition {
-                        when (entry) {
-                            is HistoryListEntry.Single -> {
-                                val entity = entry.entity
-                                HistoryRow(
-                                    entity = entity,
-                                    onOpen = { openSavedFile(context, entity.uri, entity.mimeType) },
-                                    onShowInFolder = { showSavedFileInFolder(context, entity.uri) },
-                                    onShare = {
-                                        shareSavedFile(context, entity.uri, entity.fileName, entity.mimeType)
-                                    },
-                                    onRedownload = { viewModel.redownload(entity) },
-                                    onRemove = {
-                                        pendingDelete =
-                                            PendingHistoryDelete(
-                                                listOf(entity),
-                                                DeleteMode.REMOVE,
-                                            )
-                                    },
-                                    onDelete = {
-                                        pendingDelete =
-                                            PendingHistoryDelete(listOf(entity), DeleteMode.DELETE_FILE)
-                                    },
-                                )
-                            }
+                        GroupedListItem(index = index, count = totalCount) {
+                            when (entry) {
+                                is HistoryListEntry.Single -> {
+                                    val entity = entry.entity
+                                    HistoryRow(
+                                        entity = entity,
+                                        onOpen = { openSavedFile(context, entity.uri, entity.mimeType) },
+                                        onShowInFolder = { showSavedFileInFolder(context, entity.uri) },
+                                        onShare = {
+                                            shareSavedFile(context, entity.uri, entity.fileName, entity.mimeType)
+                                        },
+                                        onRedownload = { viewModel.redownload(entity) },
+                                        onRemove = {
+                                            pendingDelete =
+                                                PendingHistoryDelete(
+                                                    listOf(entity),
+                                                    DeleteMode.REMOVE,
+                                                )
+                                        },
+                                        onDelete = {
+                                            pendingDelete =
+                                                PendingHistoryDelete(listOf(entity), DeleteMode.DELETE_FILE)
+                                        },
+                                    )
+                                }
 
-                            is HistoryListEntry.PhotoGroup ->
-                                HistoryPhotoGroupRow(
-                                    entries = entry.images,
-                                    onOpen = { openSavedFile(context, it.uri, it.mimeType) },
-                                    onShowInFolder = { showSavedFileInFolder(context, it.uri) },
-                                    onShare = { shareSavedFile(context, it.uri, it.fileName, it.mimeType) },
-                                    onRedownload = { viewModel.redownload(it) },
-                                    onRemove = { pendingDelete = PendingHistoryDelete(listOf(it), DeleteMode.REMOVE) },
-                                    onDelete = {
-                                        pendingDelete =
-                                            PendingHistoryDelete(listOf(it), DeleteMode.DELETE_FILE)
-                                    },
-                                )
+                                is HistoryListEntry.PhotoGroup ->
+                                    HistoryPhotoGroupRow(
+                                        entries = entry.images,
+                                        onOpen = { openSavedFile(context, it.uri, it.mimeType) },
+                                        onShowInFolder = { showSavedFileInFolder(context, it.uri) },
+                                        onShare = { shareSavedFile(context, it.uri, it.fileName, it.mimeType) },
+                                        onRedownload = { viewModel.redownload(it) },
+                                        onRemove = {
+                                            pendingDelete =
+                                                PendingHistoryDelete(
+                                                    listOf(it),
+                                                    DeleteMode.REMOVE,
+                                                )
+                                        },
+                                        onDelete = {
+                                            pendingDelete =
+                                                PendingHistoryDelete(listOf(it), DeleteMode.DELETE_FILE)
+                                        },
+                                    )
+                            }
                         }
                     }
                 }
@@ -208,19 +236,21 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
         }
     }
 
-    pendingDelete?.let { pending ->
-        DeleteConfirmationDialog(
-            mode = pending.mode,
-            onConfirm = {
+    val pending = pendingDelete
+    DeleteConfirmationDialog(
+        expanded = pending != null,
+        mode = pending?.mode ?: DeleteMode.REMOVE,
+        onConfirm = {
+            if (pending != null) {
                 when (pending.mode) {
                     DeleteMode.REMOVE -> pending.entities.forEach { viewModel.remove(it) }
                     DeleteMode.DELETE_FILE -> pending.entities.forEach { viewModel.deleteFromDevice(it) }
                 }
-                pendingDelete = null
-            },
-            onDismiss = { pendingDelete = null },
-        )
-    }
+            }
+            pendingDelete = null
+        },
+        onDismiss = { pendingDelete = null },
+    )
 }
 
 private data class PendingHistoryDelete(
@@ -240,6 +270,7 @@ private fun HistoryRow(
     onDelete: () -> Unit,
 ) {
     val context = LocalContext.current
+    val haptic = rememberGrabbitHaptics()
     var menuOpen by remember { mutableStateOf(false) }
     val relativeDate =
         remember(entity.createdAt) {
@@ -258,8 +289,12 @@ private fun HistoryRow(
                     .fillMaxWidth()
                     .clip(MaterialTheme.shapes.medium)
                     .combinedClickable(
-                        onClick = onOpen,
+                        onClick = {
+                            haptic.press()
+                            onOpen()
+                        },
                         onLongClick = {
+                            haptic.longPress()
                             menuOpen = false
                             onShare()
                         },
