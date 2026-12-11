@@ -56,7 +56,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
@@ -95,38 +94,20 @@ import kotlinx.coroutines.launch
 
 private val HistoryThumbnailWidth = 56.dp
 
-private val SearchBorderWidth = 1.dp
-
 @Composable
 private fun HistorySearchField(
     query: String,
     onQueryChange: (String) -> Unit,
     onClear: () -> Unit,
-    focused: Boolean,
-    onFocusedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(ComponentShapes.SearchExteriorCornerRadius),
-        color =
-            if (focused) {
-                MaterialTheme.colorScheme.surfaceContainerHighest
-            } else {
-                MaterialTheme.colorScheme.surfaceContainerHigh
-            },
-        border =
-            androidx.compose.foundation.BorderStroke(
-                SearchBorderWidth,
-                if (focused) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.outlineVariant
-                },
-            ),
+        color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = Dimens.md, vertical = Dimens.xs),
+            modifier = Modifier.padding(horizontal = Dimens.md, vertical = Dimens.xxs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
@@ -140,8 +121,7 @@ private fun HistorySearchField(
                 modifier =
                     Modifier
                         .weight(1f)
-                        .padding(horizontal = Dimens.xs)
-                        .onFocusChanged { onFocusedChange(it.isFocused) },
+                        .padding(horizontal = Dimens.xs),
                 singleLine = true,
                 textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
@@ -174,7 +154,6 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
     val query by viewModel.query.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    var searchFocused by remember { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var pendingDelete by remember { mutableStateOf<PendingHistoryDelete?>(null) }
 
@@ -194,13 +173,11 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
             query = query,
             onQueryChange = viewModel::setQuery,
             onClear = { viewModel.setQuery("") },
-            focused = searchFocused,
-            onFocusedChange = { searchFocused = it },
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(start = Dimens.md, top = Dimens.md, end = Dimens.md, bottom = Dimens.xs)
-                    .height(Dimens.iconLg),
+                    .padding(start = Dimens.md, top = Dimens.xs, end = Dimens.md, bottom = Dimens.xxs)
+                    .height(Dimens.iconButton),
         )
 
         if (items.isEmpty()) {
