@@ -206,7 +206,7 @@ private fun UrlActionRow(
                             shape = ButtonGroupDefaults.connectedLeadingButtonShape,
                             pressedShape = ButtonGroupDefaults.connectedLeadingButtonPressShape,
                         ),
-                    modifier = Modifier.animateWidth(interactionSource),
+                    modifier = Modifier.weight(1f).animateWidth(interactionSource),
                 ) {
                     Icon(
                         Icons.Rounded.ContentPaste,
@@ -231,7 +231,7 @@ private fun UrlActionRow(
                             shape = ButtonGroupDefaults.connectedTrailingButtonShape,
                             pressedShape = ButtonGroupDefaults.connectedTrailingButtonPressShape,
                         ),
-                    modifier = Modifier.animateWidth(interactionSource),
+                    modifier = Modifier.weight(1f).animateWidth(interactionSource),
                 ) {
                     Icon(
                         imageVector = if (searchMode) Icons.Rounded.Search else Icons.Rounded.Download,
