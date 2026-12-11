@@ -55,6 +55,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -190,7 +191,7 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
                 itemsIndexed(historyListEntries(items), key = { _, entry -> entry.key }) { index, entry ->
                     val totalCount = historyListEntries(items).size
                     ListItemTransition {
-                        GroupedListItem(index = index, count = totalCount) {
+                        GroupedListItem(index = index, count = totalCount, shape = RectangleShape) {
                             when (entry) {
                                 is HistoryListEntry.Single -> {
                                     val entity = entry.entity
@@ -294,7 +295,6 @@ private fun HistoryRow(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .clip(MaterialTheme.shapes.medium)
                     .combinedClickable(
                         onClick = {
                             haptic.press()
@@ -398,7 +398,6 @@ private fun HistoryPhotoGroupRow(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .clip(MaterialTheme.shapes.medium)
                     .combinedClickable(
                         onClick = { viewerOpen = true },
                         onLongClick = { onShare(first) },

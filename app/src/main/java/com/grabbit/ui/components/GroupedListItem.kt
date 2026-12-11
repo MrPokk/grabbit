@@ -11,6 +11,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import com.grabbit.ui.theme.Motion
 
@@ -25,6 +26,7 @@ fun GroupedListItem(
     modifier: Modifier = Modifier,
     isSelected: Boolean = false,
     isCurrent: Boolean = false,
+    shape: Shape? = null,
     content: @Composable () -> Unit,
 ) {
     val topRadius = if (index == 0) OuterCorner else InnerCorner
@@ -44,16 +46,17 @@ fun GroupedListItem(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape =
-                if (isCurrent) {
-                    CircleShape
-                } else {
-                    RoundedCornerShape(
-                        topStart = topRadius,
-                        topEnd = topRadius,
-                        bottomStart = bottomRadius,
-                        bottomEnd = bottomRadius,
-                    )
-                },
+                shape
+                    ?: if (isCurrent) {
+                        CircleShape
+                    } else {
+                        RoundedCornerShape(
+                            topStart = topRadius,
+                            topEnd = topRadius,
+                            bottomStart = bottomRadius,
+                            bottomEnd = bottomRadius,
+                        )
+                    },
             color = container,
             content = content,
         )
