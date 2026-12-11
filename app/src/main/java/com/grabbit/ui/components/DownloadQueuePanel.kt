@@ -84,7 +84,7 @@ fun DownloadQueuePanel(
                                 bottom = Dimens.queuePanelBottomPadding,
                             ),
                     shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    color = MaterialTheme.colorScheme.surface,
                     tonalElevation = Dimens.xxs,
                     shadowElevation = Dimens.sm,
                 ) {

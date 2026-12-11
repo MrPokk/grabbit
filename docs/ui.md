@@ -40,6 +40,7 @@ Reuse before adding. `ui/components/` already has `Thumbnail`, `EmptyState`, `Er
 
 - `FloatingDownloadOverlay` is shown from `AppRoot` only on the download and history routes while the queue is non-empty, and collapses when the queue empties or the route changes. Keep that rule in `AppRoot`, not in a screen.
 - `DownloadQueuePanel` is shared by the overlay and the queue screen. Change queue behavior there once.
+- Queue panels use a scrim, a `surface` panel, and `surfaceContainer` task cards. Task actions are compact connected buttons; each download keeps its existing progress rendering. `Open settings` is a separate `Material3MenuGroup` item.
 - Copying a 3-line layout is fine; copying a component with behavior is not. Extract it into `ui/components/`.
 
 ## Rules

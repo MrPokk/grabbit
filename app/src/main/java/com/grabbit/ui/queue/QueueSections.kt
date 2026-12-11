@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -121,7 +122,7 @@ internal fun TaskCard(
             if (task.status == TaskStatus.FAILED) {
                 MaterialTheme.colorScheme.errorContainer
             } else {
-                MaterialTheme.colorScheme.surfaceContainerHigh
+                MaterialTheme.colorScheme.surfaceContainer
             },
         animationSpec = Motion.StatusColorSpec,
         label = "taskCardColor",
@@ -327,10 +328,9 @@ internal fun TaskActions(
             haptic.press()
             action()
         }
-    val horizontalArrangement = Arrangement.spacedBy(Dimens.xs)
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = horizontalArrangement,
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
         when (task.status) {
             TaskStatus.QUEUED, TaskStatus.PREPARING, TaskStatus.DOWNLOADING, TaskStatus.SAVING -> {
@@ -339,12 +339,14 @@ internal fun TaskActions(
                     title = stringResource(R.string.action_pause),
                     onClick = click(callbacks.onPause),
                     modifier = Modifier.weight(1f),
+                    shape = ButtonGroupDefaults.connectedLeadingButtonShape,
                 )
                 QueueMenuActionButton(
                     icon = Icons.Rounded.Close,
                     title = stringResource(R.string.action_cancel),
                     onClick = click(callbacks.onCancel),
                     modifier = Modifier.weight(1f),
+                    shape = ButtonGroupDefaults.connectedTrailingButtonShape,
                 )
             }
 
@@ -354,12 +356,14 @@ internal fun TaskActions(
                     title = stringResource(R.string.action_resume),
                     onClick = click(callbacks.onResume),
                     modifier = Modifier.weight(1f),
+                    shape = ButtonGroupDefaults.connectedLeadingButtonShape,
                 )
                 QueueMenuActionButton(
                     icon = Icons.Rounded.Close,
                     title = stringResource(R.string.action_cancel),
                     onClick = click(callbacks.onCancel),
                     modifier = Modifier.weight(1f),
+                    shape = ButtonGroupDefaults.connectedTrailingButtonShape,
                 )
             }
 
@@ -369,12 +373,14 @@ internal fun TaskActions(
                     title = stringResource(R.string.action_retry),
                     onClick = click(callbacks.onRetry),
                     modifier = Modifier.weight(1f),
+                    shape = ButtonGroupDefaults.connectedLeadingButtonShape,
                 )
                 QueueMenuActionButton(
                     icon = Icons.Rounded.Close,
                     title = stringResource(R.string.action_remove),
                     onClick = click(callbacks.onRemove),
                     modifier = Modifier.weight(1f),
+                    shape = ButtonGroupDefaults.connectedTrailingButtonShape,
                 )
             }
 
@@ -385,6 +391,7 @@ internal fun TaskActions(
                         title = stringResource(R.string.cd_more),
                         onClick = click(onMore),
                         modifier = Modifier.weight(1f),
+                        shape = ButtonGroupDefaults.connectedLeadingButtonShape,
                     )
                 }
                 QueueMenuActionButton(
@@ -392,50 +399,42 @@ internal fun TaskActions(
                     title = stringResource(R.string.action_remove),
                     onClick = click(callbacks.onRemove),
                     modifier = Modifier.weight(1f),
+                    shape =
+                        if (onMore == null) {
+                            ComponentShapes.MenuGroupShape
+                        } else {
+                            ButtonGroupDefaults.connectedTrailingButtonShape
+                        },
                 )
             }
         }
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun QueueMenuActionButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     title: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    onLongClick: (() -> Unit)? = null,
+    shape: androidx.compose.ui.graphics.Shape = ComponentShapes.MenuGroupShape,
 ) {
-    val shape = ComponentShapes.MenuGroupShape
     Surface(
         shape = shape,
         color = MaterialTheme.colorScheme.secondaryContainer,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        modifier =
-            modifier
-                .clip(shape)
-                .then(
-                    if (onLongClick != null) {
-                        Modifier.combinedClickable(
-                            onClick = onClick,
-                            onLongClick = { onLongClick() },
-                        )
-                    } else {
-                        Modifier.clickable(onClick = onClick)
-                    },
-                ),
+        modifier = modifier.clip(shape).clickable(onClick = onClick),
     ) {
-        Column(
-            modifier = Modifier.padding(Dimens.sm),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
+        Row(
+            modifier = Modifier.padding(horizontal = Dimens.sm, vertical = Dimens.xxs),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
         ) {
-            Icon(icon, contentDescription = null)
-            Spacer(Modifier.height(Dimens.xxs))
+            Icon(icon, contentDescription = null, modifier = Modifier.size(Dimens.iconSm))
+            Spacer(Modifier.width(Dimens.xxs))
             Text(
                 text = title,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelMedium,
                 maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
