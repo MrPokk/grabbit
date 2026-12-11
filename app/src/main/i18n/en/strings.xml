@@ -161,6 +161,9 @@
     <string name="search_result_meta">%1$s · %2$s</string>
     <string name="search_results_title">Results</string>
     <string name="searching">Searching…</string>
+    <string name="settings_category_application_about">Application &amp; About</string>
+    <string name="settings_category_content_downloads">Content / Downloads</string>
+    <string name="settings_category_interface">Interface</string>
     <string name="settings_check_updates">Check for updates automatically</string>
     <string name="settings_concurrent">Simultaneous downloads</string>
     <string name="settings_concurrent_value">%1$d at a time</string>

@@ -177,6 +177,9 @@
     <string name="search_result_meta">%1$s · %2$s</string>
     <string name="search_results_title">Результаты</string>
     <string name="searching">Поиск…</string>
+    <string name="settings_category_application_about">Приложение и информация</string>
+    <string name="settings_category_content_downloads">Контент и загрузки</string>
+    <string name="settings_category_interface">Интерфейс</string>
     <string name="settings_check_updates">Автопроверка обновлений</string>
     <string name="settings_concurrent">Одновременных загрузок</string>
     <string name="settings_concurrent_value">%1$d одновременно</string>

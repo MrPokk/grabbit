@@ -30,7 +30,8 @@ Compose Material 3, one activity, a flat navigation graph and a shared theme. Sc
 ## Settings
 
 - Main Settings renders `Material3MenuGroup` rows for real subsections; rows have icon, title, short description and first/middle/last card rounding.
-- Current subsections: Appearance; Language; Downloads; Default extras; Network; Updates; Tools; About.
+- Main Settings categories: Interface (Appearance; Language); Content / Downloads (Downloads; Default extras; Network); Application & About (Updates; Tools; About). Each category has a `SectionHeader` and its own `Material3MenuGroup`.
+- `SettingsCategorySpacing` is `Dimens.md` (16 dp), applied with `Arrangement.spacedBy` between categories. Category, row and card sizes otherwise stay unchanged.
 - `SettingsSubScreen` renders back + subsection title. `SettingsBlock` renders a `SectionHeader` plus a grouped block. Chip and slider settings are single-line / whole-chip wrapping, never per-letter wrapping or clipped horizontal shelves.
 
 ## Theme and dimensions
