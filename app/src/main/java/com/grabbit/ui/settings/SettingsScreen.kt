@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -17,17 +15,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.grabbit.R
-import com.grabbit.ui.components.CollapsingTopAppBar
 import com.grabbit.ui.components.SectionHeader
 import com.grabbit.ui.theme.Dimens
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     onOpenConvert: () -> Unit,
@@ -37,7 +32,6 @@ fun SettingsScreen(
     val version by viewModel.ytDlpVersion.collectAsStateWithLifecycle()
     val updateState by viewModel.updateState.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val context = LocalContext.current
 
     var showFilenameDialog by remember { mutableStateOf(false) }
@@ -61,16 +55,9 @@ fun SettingsScreen(
     }
 
     Column(Modifier.fillMaxSize()) {
-        CollapsingTopAppBar(
-            title = stringResource(R.string.settings_title),
-            scrollBehavior = scrollBehavior,
-        )
-
         LazyColumn(
             modifier =
-                Modifier
-                    .fillMaxSize()
-                    .nestedScroll(scrollBehavior.nestedScrollConnection),
+                Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = Dimens.xl),
             verticalArrangement = Arrangement.spacedBy(Dimens.sm),
         ) {

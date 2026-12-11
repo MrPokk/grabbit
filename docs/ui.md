@@ -12,6 +12,8 @@ Compose Material 3, one activity, a flat navigation graph and a shared theme. Sc
 
 ## Screens
 
+- Download, Queue, History and Settings do not render screen-level titles; content starts at the top. Settings subscreens keep only back navigation plus their subsection title.
+
 | Screen | Files |
 | --- | --- |
 | Download / home | `ui/home/HomeScreen.kt`, `HomeSections.kt`, `HomeCards.kt`, `HomeSearch.kt`, `FormatSheet.kt`, `PlatformSelector.kt`, `HomeActions.kt`, `HomeViewModel.kt` |

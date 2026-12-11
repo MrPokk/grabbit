@@ -45,7 +45,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,7 +56,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -74,7 +72,6 @@ import com.grabbit.R
 import com.grabbit.core.Formatters
 import com.grabbit.core.UiValues
 import com.grabbit.data.db.HistoryEntity
-import com.grabbit.ui.components.CollapsingTopAppBar
 import com.grabbit.ui.components.DeleteConfirmationDialog
 import com.grabbit.ui.components.DeleteMode
 import com.grabbit.ui.components.DownloadActionsCallbacks
@@ -154,7 +151,6 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
     val query by viewModel.query.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var pendingDelete by remember { mutableStateOf<PendingHistoryDelete?>(null) }
 
     LaunchedEffect(message) {
@@ -165,10 +161,6 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
     }
 
     Column(Modifier.fillMaxSize()) {
-        CollapsingTopAppBar(
-            title = stringResource(R.string.history_title),
-            scrollBehavior = scrollBehavior,
-        )
         HistorySearchField(
             query = query,
             onQueryChange = viewModel::setQuery,
@@ -191,10 +183,7 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
             )
         } else {
             LazyColumn(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .nestedScroll(scrollBehavior.nestedScrollConnection),
+                modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = Dimens.md, end = Dimens.md, bottom = Dimens.xl),
                 verticalArrangement = Arrangement.spacedBy(Dimens.xs),
             ) {
