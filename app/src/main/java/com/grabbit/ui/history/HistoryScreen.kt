@@ -185,7 +185,7 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = Dimens.md, end = Dimens.md, bottom = Dimens.xl),
-                verticalArrangement = Arrangement.spacedBy(Dimens.xs),
+                verticalArrangement = Arrangement.spacedBy(Dimens.xxs),
             ) {
                 itemsIndexed(historyListEntries(items), key = { _, entry -> entry.key }) { index, entry ->
                     val totalCount = historyListEntries(items).size

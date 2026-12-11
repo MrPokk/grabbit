@@ -16,7 +16,7 @@ import com.grabbit.ui.theme.Motion
 
 private val OuterCorner = 16.dp
 private val InnerCorner = 4.dp
-private val ItemGap = 3.dp
+private val ItemGap = 1.dp
 
 @Composable
 fun GroupedListItem(
