@@ -22,6 +22,7 @@ import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.grabbit.ui.theme.ComponentShapes
 import com.grabbit.ui.theme.Motion
@@ -39,13 +40,23 @@ private val MenuTrailingSpacing = 8.dp
 fun Material3MenuGroup(
     items: List<Material3MenuItemData>,
     modifier: Modifier = Modifier,
+    rowHorizontalPadding: Dp = MenuRowHorizontalPadding,
+    rowVerticalPadding: Dp = MenuRowVerticalPadding,
+    rowHeight: Dp? = null,
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(MenuGroupGap),
     ) {
         items.forEachIndexed { index, item ->
-            Material3MenuGroupItem(item = item, index = index, count = items.size)
+            Material3MenuGroupItem(
+                item = item,
+                index = index,
+                count = items.size,
+                rowHorizontalPadding = rowHorizontalPadding,
+                rowVerticalPadding = rowVerticalPadding,
+                rowHeight = rowHeight,
+            )
         }
     }
 }
@@ -55,6 +66,9 @@ internal fun Material3MenuGroupItem(
     item: Material3MenuItemData,
     index: Int,
     count: Int,
+    rowHorizontalPadding: Dp = MenuRowHorizontalPadding,
+    rowVerticalPadding: Dp = MenuRowVerticalPadding,
+    rowHeight: Dp? = null,
 ) {
     val shape =
         when {
@@ -101,18 +115,29 @@ internal fun Material3MenuGroupItem(
                 ),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         ) {
-            Material3MenuItemRow(item = item)
+            Material3MenuItemRow(
+                item = item,
+                horizontalPadding = rowHorizontalPadding,
+                verticalPadding = rowVerticalPadding,
+                rowHeight = rowHeight,
+            )
         }
     }
 }
 
 @Composable
-private fun Material3MenuItemRow(item: Material3MenuItemData) {
+private fun Material3MenuItemRow(
+    item: Material3MenuItemData,
+    horizontalPadding: Dp,
+    verticalPadding: Dp,
+    rowHeight: Dp?,
+) {
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = MenuRowHorizontalPadding, vertical = MenuRowVerticalPadding),
+                .then(if (rowHeight == null) Modifier else Modifier.height(rowHeight))
+                .padding(horizontal = horizontalPadding, vertical = verticalPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         item.icon?.let { icon ->

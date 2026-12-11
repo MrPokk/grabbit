@@ -71,6 +71,7 @@ import com.grabbit.R
 import com.grabbit.core.Formatters
 import com.grabbit.core.UiValues
 import com.grabbit.data.db.HistoryEntity
+import com.grabbit.ui.components.CollapsingTopAppBar
 import com.grabbit.ui.components.DeleteConfirmationDialog
 import com.grabbit.ui.components.DeleteMode
 import com.grabbit.ui.components.DownloadActionsCallbacks
@@ -161,6 +162,8 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
     }
 
     Column(Modifier.fillMaxSize()) {
+        CollapsingTopAppBar(title = stringResource(R.string.history_title))
+
         HistorySearchField(
             query = query,
             onQueryChange = viewModel::setQuery,

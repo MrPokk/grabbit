@@ -12,7 +12,7 @@ Compose Material 3, one activity, a flat navigation graph and a shared theme. Sc
 
 ## Screens
 
-- Download, Queue, History and Settings do not render screen-level titles; content starts at the top. Settings subscreens keep only back navigation plus their subsection title.
+- Queue does not render a screen-level title. Settings subscreens keep only back navigation plus their subsection title.
 
 | Screen | Files |
 | --- | --- |
@@ -31,7 +31,7 @@ Compose Material 3, one activity, a flat navigation graph and a shared theme. Sc
 
 - Main Settings renders `Material3MenuGroup` rows for real subsections; rows have icon, title, short description and first/middle/last card rounding.
 - Main Settings categories: Interface (Appearance; Language); Content / Downloads (Downloads; Default extras; Network); Application & About (Updates; Tools; About). Each category has a `SectionHeader` and its own `Material3MenuGroup`.
-- `SettingsCategorySpacing` is `Dimens.md` (16 dp), applied with `Arrangement.spacedBy` between categories. Category, row and card sizes otherwise stay unchanged.
+- `SettingsCategorySpacing` is `Dimens.md` (16 dp), applied with `Arrangement.spacedBy` between categories. Main Settings row inner spacing matches History (`Dimens.xs` horizontal, `Dimens.xxs` vertical) with `Dimens.iconButton` row height; other sizes stay unchanged.
 - `SettingsSubScreen` renders back + subsection title. `SettingsBlock` renders a `SectionHeader` plus a grouped block. Chip and slider settings are single-line / whole-chip wrapping, never per-letter wrapping or clipped horizontal shelves.
 
 ## Theme and dimensions

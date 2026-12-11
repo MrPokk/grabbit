@@ -15,6 +15,7 @@ import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +24,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import com.grabbit.R
 import com.grabbit.ui.Routes
+import com.grabbit.ui.components.CollapsingTopAppBar
 import com.grabbit.ui.components.Material3MenuGroup
 import com.grabbit.ui.components.Material3MenuItemData
 import com.grabbit.ui.components.SectionHeader
@@ -112,31 +114,39 @@ private val SettingsCategories =
         ),
     )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     onOpenSection: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = Dimens.md, top = Dimens.sm, end = Dimens.md, bottom = Dimens.xl),
-        verticalArrangement = Arrangement.spacedBy(SettingsCategorySpacing),
-    ) {
-        SettingsCategories.forEach { category ->
-            item(key = category.titleRes) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    SectionHeader(text = stringResource(category.titleRes))
-                    Material3MenuGroup(
-                        items =
-                            category.subsections.map { subsection ->
-                                Material3MenuItemData(
-                                    icon = { Icon(subsection.icon, contentDescription = null) },
-                                    title = { Text(stringResource(subsection.titleRes)) },
-                                    description = { Text(stringResource(subsection.descriptionRes)) },
-                                    onClick = { onOpenSection(subsection.route) },
-                                )
-                            },
-                    )
+    Column(modifier = modifier.fillMaxSize()) {
+        CollapsingTopAppBar(title = stringResource(R.string.settings_title))
+
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(start = Dimens.md, top = Dimens.sm, end = Dimens.md, bottom = Dimens.xl),
+            verticalArrangement = Arrangement.spacedBy(SettingsCategorySpacing),
+        ) {
+            SettingsCategories.forEach { category ->
+                item(key = category.titleRes) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        SectionHeader(text = stringResource(category.titleRes))
+                        Material3MenuGroup(
+                            items =
+                                category.subsections.map { subsection ->
+                                    Material3MenuItemData(
+                                        icon = { Icon(subsection.icon, contentDescription = null) },
+                                        title = { Text(stringResource(subsection.titleRes)) },
+                                        description = { Text(stringResource(subsection.descriptionRes)) },
+                                        onClick = { onOpenSection(subsection.route) },
+                                    )
+                                },
+                            rowHorizontalPadding = Dimens.xs,
+                            rowVerticalPadding = Dimens.xxs,
+                            rowHeight = Dimens.iconButton,
+                        )
+                    }
                 }
             }
         }
