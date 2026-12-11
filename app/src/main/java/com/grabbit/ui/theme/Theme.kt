@@ -11,16 +11,22 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.grabbit.data.settings.ThemeMode
+import com.materialkolor.PaletteStyle
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun GrabbitTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     dynamicColor: Boolean = true,
+    pureBlack: Boolean = false,
+    seedColor: Color = DefaultThemeColor,
+    paletteStyle: PaletteStyle = PaletteStyle.TonalSpot,
+    contrastLevel: Double = 0.0,
     content: @Composable () -> Unit,
 ) {
     val darkTheme =
@@ -29,7 +35,7 @@ fun GrabbitTheme(
             ThemeMode.LIGHT -> false
             ThemeMode.DARK, ThemeMode.BLACK -> true
         }
-    val pureBlack = themeMode == ThemeMode.BLACK
+    val applyPureBlack = pureBlack || themeMode == ThemeMode.BLACK
 
     val context = LocalContext.current
     val baseScheme =
@@ -37,11 +43,12 @@ fun GrabbitTheme(
             dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
                 if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
 
-            darkTheme -> DarkColors
-            else -> LightColors
+            darkTheme -> themeColorScheme(seedColor, true, paletteStyle, contrastLevel)
+            else -> themeColorScheme(seedColor, false, paletteStyle, contrastLevel)
         }
-    val colorScheme = if (pureBlack) baseScheme.pureBlack() else baseScheme
+    val rawScheme = if (darkTheme && applyPureBlack) baseScheme.pureBlack() else baseScheme
     val motionScheme = remember { MotionScheme.expressive() }
+    val colorScheme = animateColorScheme(rawScheme, motionScheme)
 
     val view = LocalView.current
     if (!view.isInEditMode) {

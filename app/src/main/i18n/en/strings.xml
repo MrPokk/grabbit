@@ -175,6 +175,9 @@
     <string name="settings_default_container">Default video container</string>
     <string name="settings_default_quality">Default video quality</string>
     <string name="settings_dynamic_color">Dynamic color</string>
+    <string name="settings_pure_black">Pure black</string>
+    <string name="settings_palette_style">Palette style</string>
+    <string name="settings_contrast">Contrast</string>
     <string name="settings_dynamic_color_desc">Use wallpaper colors on Android 12+</string>
     <string name="settings_embed_metadata">Embed metadata</string>
     <string name="settings_embed_thumbnail">Embed cover art</string>

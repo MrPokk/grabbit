@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.grabbit.R
+import com.grabbit.ui.components.CollapsingTopAppBar
 import com.grabbit.ui.components.SectionHeader
 import com.grabbit.ui.theme.Dimens
 
@@ -62,8 +61,8 @@ fun SettingsScreen(
     }
 
     Column(Modifier.fillMaxSize()) {
-        TopAppBar(
-            title = { Text(stringResource(R.string.settings_title)) },
+        CollapsingTopAppBar(
+            title = stringResource(R.string.settings_title),
             scrollBehavior = scrollBehavior,
         )
 
@@ -113,28 +112,26 @@ fun SettingsScreen(
         }
     }
 
-    if (showFilenameDialog) {
-        TextInputDialog(
-            title = stringResource(R.string.settings_filename),
-            initial = settings.filenameTemplate,
-            onDismiss = { showFilenameDialog = false },
-            onConfirm = {
-                viewModel.setFilenameTemplate(it)
-                showFilenameDialog = false
-            },
-        )
-    }
+    TextInputDialog(
+        expanded = showFilenameDialog,
+        title = stringResource(R.string.settings_filename),
+        initial = settings.filenameTemplate,
+        onDismiss = { showFilenameDialog = false },
+        onConfirm = {
+            viewModel.setFilenameTemplate(it)
+            showFilenameDialog = false
+        },
+    )
 
-    if (showProxyDialog) {
-        TextInputDialog(
-            title = stringResource(R.string.settings_proxy),
-            initial = settings.proxy,
-            placeholder = stringResource(R.string.settings_proxy_desc),
-            onDismiss = { showProxyDialog = false },
-            onConfirm = {
-                viewModel.setProxy(it)
-                showProxyDialog = false
-            },
-        )
-    }
+    TextInputDialog(
+        expanded = showProxyDialog,
+        title = stringResource(R.string.settings_proxy),
+        initial = settings.proxy,
+        placeholder = stringResource(R.string.settings_proxy_desc),
+        onDismiss = { showProxyDialog = false },
+        onConfirm = {
+            viewModel.setProxy(it)
+            showProxyDialog = false
+        },
+    )
 }

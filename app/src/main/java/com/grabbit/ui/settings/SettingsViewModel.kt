@@ -32,6 +32,7 @@ import javax.inject.Inject
 
 private const val TAG = "SettingsViewModel"
 
+@Suppress("TooManyFunctions") // Theme/appearance options added on top of download + update settings.
 @HiltViewModel
 class SettingsViewModel
     @Inject
@@ -90,6 +91,12 @@ class SettingsViewModel
         fun setTheme(mode: ThemeMode) = viewModelScope.launch { repository.setThemeMode(mode) }
 
         fun setDynamicColor(enabled: Boolean) = viewModelScope.launch { repository.setDynamicColor(enabled) }
+
+        fun setPureBlack(enabled: Boolean) = viewModelScope.launch { repository.setPureBlack(enabled) }
+
+        fun setPaletteStyle(style: String) = viewModelScope.launch { repository.setPaletteStyle(style) }
+
+        fun setContrastLevel(level: Double) = viewModelScope.launch { repository.setContrastLevel(level) }
 
         fun setLanguage(tag: String?) =
             viewModelScope.launch {

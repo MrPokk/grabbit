@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -32,10 +31,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.grabbit.R
+import com.grabbit.core.Formatters
 import com.grabbit.core.UiValues
 import com.grabbit.data.settings.AppSettings
 import com.grabbit.data.settings.ThemeMode
 import com.grabbit.ui.components.ConnectedSegmentedGroup
+import com.grabbit.ui.components.ExpressiveAlertDialog
 import com.grabbit.ui.components.ExpressiveSwitch
 import com.grabbit.ui.theme.Dimens
 import kotlin.math.roundToInt
@@ -215,6 +216,37 @@ internal fun FolderRow(
 }
 
 @Composable
+internal fun ContrastSetting(
+    value: Double,
+    onChange: (Double) -> Unit,
+) {
+    var sliderValue by remember(value) { mutableFloatStateOf(value.toFloat()) }
+    Column(Modifier.padding(horizontal = Dimens.md, vertical = Dimens.sm)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.settings_contrast),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = stringResource(R.string.queue_progress_percent, Formatters.percent(sliderValue)),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        Slider(
+            value = sliderValue,
+            onValueChange = { sliderValue = it },
+            valueRange = CONTRAST_MIN..CONTRAST_MAX,
+            onValueChangeFinished = { onChange(sliderValue.toDouble()) },
+        )
+    }
+}
+
+private const val CONTRAST_MIN = 0f
+private const val CONTRAST_MAX = 1f
+
+@Composable
 internal fun ResultText(text: String) {
     Text(
         text = text,
@@ -235,14 +267,16 @@ internal fun themeLabel(mode: ThemeMode): String =
 
 @Composable
 internal fun TextInputDialog(
+    expanded: Boolean,
     title: String,
     initial: String,
     placeholder: String? = null,
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
 ) {
-    var value by remember { mutableStateOf(initial) }
-    AlertDialog(
+    var value by remember(expanded, initial) { mutableStateOf(initial) }
+    ExpressiveAlertDialog(
+        expanded = expanded,
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {

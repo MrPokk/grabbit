@@ -9,19 +9,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.grabbit.R
@@ -30,7 +28,9 @@ import com.grabbit.core.UiValues
 import com.grabbit.data.search.MediaSearchResult
 import com.grabbit.ui.components.EmptyState
 import com.grabbit.ui.components.ErrorCard
+import com.grabbit.ui.components.GroupedListItem
 import com.grabbit.ui.components.Thumbnail
+import com.grabbit.ui.components.rememberGrabbitHaptics
 import com.grabbit.ui.theme.Dimens
 
 internal fun LazyListScope.homeSearchContent(
@@ -87,8 +87,18 @@ internal fun LazyListScope.homeSearchContent(
                 modifier = Modifier.padding(top = Dimens.xs),
             )
         }
-        items(state.searchResults, key = { "search-${it.platform.name}-${it.id}" }) { result ->
-            SearchResultRow(result = result, onClick = { onOpen(result) })
+        itemsIndexed(state.searchResults, key = {
+            _,
+            result,
+            ->
+            "search-${result.platform.name}-${result.id}"
+        }) { index, result ->
+            SearchResultRow(
+                result = result,
+                index = index,
+                count = state.searchResults.size,
+                onClick = { onOpen(result) },
+            )
         }
     }
 }
@@ -96,19 +106,20 @@ internal fun LazyListScope.homeSearchContent(
 @Composable
 private fun SearchResultRow(
     result: MediaSearchResult,
+    index: Int,
+    count: Int,
     onClick: () -> Unit,
 ) {
-    Surface(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(MaterialTheme.shapes.medium)
-                .clickable(onClick = onClick),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
+    val haptic = rememberGrabbitHaptics()
+    GroupedListItem(index = index, count = count) {
         Row(
-            modifier = Modifier.padding(Dimens.xs),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        haptic.press()
+                        onClick()
+                    }.padding(Dimens.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Thumbnail(

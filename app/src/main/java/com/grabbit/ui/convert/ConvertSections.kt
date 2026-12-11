@@ -6,8 +6,6 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,9 +20,6 @@ import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -37,18 +32,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.grabbit.R
 import com.grabbit.core.AppLog
 import com.grabbit.core.Formatters
 import com.grabbit.core.UiValues
 import com.grabbit.data.download.ConvertFormat
+import com.grabbit.ui.components.ChipShelf
+import com.grabbit.ui.components.LoadingIndicator
 import com.grabbit.ui.theme.ComponentShapes
 import com.grabbit.ui.theme.Dimens
 
 private const val TAG = "ConvertScreen"
-private val ProgressStrokeWidth = 2.dp
 
 @Composable
 internal fun PickedFileCard(
@@ -98,7 +93,6 @@ internal fun PickedFileCard(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun TargetChips(
     targets: List<ConvertFormat>,
@@ -106,35 +100,32 @@ internal fun TargetChips(
     running: Boolean,
     onSelect: (ConvertFormat) -> Unit,
 ) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.xs)) {
-        targets.forEach { target ->
-            FilterChip(
-                selected = selected == target,
-                onClick = { onSelect(target) },
-                label = { Text(target.label) },
-                enabled = !running,
-            )
-        }
-    }
+    ChipShelf(
+        options = targets,
+        selectedOption = selected,
+        onSelectionChange = { if (it != null) onSelect(it) },
+        label = { it.label },
+        enabled = !running,
+        selectionRequired = true,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun BitrateChips(
     selected: Int,
     running: Boolean,
     onSelect: (Int) -> Unit,
 ) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.xs)) {
-        UiValues.BITRATES.forEach { bitrate ->
-            FilterChip(
-                selected = selected == bitrate,
-                onClick = { onSelect(bitrate) },
-                label = { Text(stringResource(R.string.bitrate_kbps, bitrate)) },
-                enabled = !running,
-            )
-        }
-    }
+    ChipShelf(
+        options = UiValues.BITRATES,
+        selectedOption = selected,
+        onSelectionChange = { if (it != null) onSelect(it) },
+        label = { bitrate -> stringResource(R.string.bitrate_kbps, bitrate) },
+        enabled = !running,
+        selectionRequired = true,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @Composable
@@ -152,9 +143,8 @@ internal fun ConvertActions(
             modifier = Modifier.weight(1f),
         ) {
             if (running) {
-                CircularProgressIndicator(
+                LoadingIndicator(
                     modifier = Modifier.size(Dimens.iconSm),
-                    strokeWidth = ProgressStrokeWidth,
                 )
                 Spacer(Modifier.width(Dimens.xs))
                 Text(stringResource(R.string.convert_progress, progress))

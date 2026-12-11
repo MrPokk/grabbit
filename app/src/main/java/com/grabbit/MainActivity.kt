@@ -23,6 +23,7 @@ import com.grabbit.ui.AppRoot
 import com.grabbit.ui.AppViewModel
 import com.grabbit.ui.applyLanguage
 import com.grabbit.ui.theme.GrabbitTheme
+import com.grabbit.ui.theme.MetrolistPaletteStyles
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -74,6 +75,11 @@ class MainActivity : AppCompatActivity() {
             GrabbitTheme(
                 themeMode = settings.themeMode,
                 dynamicColor = settings.dynamicColor,
+                pureBlack = settings.pureBlack,
+                paletteStyle =
+                    MetrolistPaletteStyles.firstOrNull { it.name == settings.paletteStyle }
+                        ?: com.materialkolor.PaletteStyle.TonalSpot,
+                contrastLevel = settings.contrastLevel,
             ) {
                 AppRoot(
                     incomingLink = incomingLink,

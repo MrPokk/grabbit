@@ -21,4 +21,5 @@ fun ColorScheme.pureBlack(): ColorScheme =
         surfaceContainerHigh = Color.Black,
         surfaceContainerHighest = Color.Black,
         surfaceVariant = Color.Black,
+        surfaceTint = Color.Black,
     )

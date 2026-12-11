@@ -24,6 +24,7 @@ import com.grabbit.data.settings.AppSettings
 import com.grabbit.data.settings.ThemeMode
 import com.grabbit.ui.components.ConnectedSegmentedGroup
 import com.grabbit.ui.theme.Dimens
+import com.grabbit.ui.theme.MetrolistPaletteStyles
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -53,7 +54,38 @@ internal fun AppearanceSection(
             checked = settings.dynamicColor,
             onCheckedChange = viewModel::setDynamicColor,
         )
+        HorizontalDivider()
+        SwitchRow(
+            title = stringResource(R.string.settings_pure_black),
+            checked = settings.pureBlack,
+            onCheckedChange = viewModel::setPureBlack,
+        )
+        HorizontalDivider()
+        PaletteStyleSetting(settings = settings, viewModel = viewModel)
+        HorizontalDivider()
+        ContrastSetting(
+            value = settings.contrastLevel,
+            onChange = viewModel::setContrastLevel,
+        )
     }
+}
+
+@Composable
+internal fun PaletteStyleSetting(
+    settings: AppSettings,
+    viewModel: SettingsViewModel,
+) {
+    val options = MetrolistPaletteStyles
+    val selected =
+        options.firstOrNull { it.name == settings.paletteStyle }
+            ?: com.materialkolor.PaletteStyle.TonalSpot
+    ChipSetting(
+        title = stringResource(R.string.settings_palette_style),
+        options = options,
+        selected = selected,
+        label = { it.name },
+        onSelect = { viewModel.setPaletteStyle(it.name) },
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

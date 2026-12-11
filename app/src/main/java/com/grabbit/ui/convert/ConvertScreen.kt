@@ -18,16 +18,18 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.grabbit.R
 import com.grabbit.core.MimeTypes
 import com.grabbit.data.download.ConvertFormat
+import com.grabbit.ui.components.CollapsingTopAppBar
 import com.grabbit.ui.components.SectionHeader
 import com.grabbit.ui.theme.Dimens
 
@@ -38,6 +40,7 @@ fun ConvertScreen(
     viewModel: ConvertViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val picker =
         rememberLauncherForActivityResult(
             contract = ActivityResultContracts.OpenDocument(),
@@ -51,8 +54,8 @@ fun ConvertScreen(
             .fillMaxSize()
             .navigationBarsPadding(),
     ) {
-        TopAppBar(
-            title = { Text(stringResource(R.string.convert_title)) },
+        CollapsingTopAppBar(
+            title = stringResource(R.string.convert_title),
             navigationIcon = {
                 IconButton(onClick = onBack) {
                     Icon(
@@ -61,10 +64,11 @@ fun ConvertScreen(
                     )
                 }
             },
+            scrollBehavior = scrollBehavior,
         )
 
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
             contentPadding = PaddingValues(start = Dimens.md, end = Dimens.md, top = Dimens.xs, bottom = Dimens.xl),
             verticalArrangement = Arrangement.spacedBy(Dimens.sm),
         ) {

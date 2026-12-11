@@ -1,11 +1,9 @@
 package com.grabbit.ui.settings
 
 import androidx.activity.result.ActivityResultLauncher
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -15,7 +13,6 @@ import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -24,15 +21,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.grabbit.BuildConfig
 import com.grabbit.R
 import com.grabbit.data.settings.AppSettings
+import com.grabbit.ui.components.LoadingIndicator
+import com.grabbit.ui.components.Material3MenuGroup
+import com.grabbit.ui.components.Material3MenuItemData
 import com.grabbit.ui.theme.Dimens
-
-private val ProgressStrokeWidth = 2.dp
 
 @Composable
 internal fun NetworkSection(
@@ -107,9 +103,8 @@ internal fun UpdatesSection(
                     enabled = !updateState.running,
                 ) {
                     if (updateState.running) {
-                        CircularProgressIndicator(
+                        LoadingIndicator(
                             modifier = Modifier.size(Dimens.iconSm),
-                            strokeWidth = ProgressStrokeWidth,
                         )
                         Spacer(Modifier.width(Dimens.xs))
                         Text(stringResource(R.string.settings_updating))
@@ -146,31 +141,18 @@ internal fun UpdatesSection(
 
 @Composable
 internal fun ToolsSection(onOpenConvert: () -> Unit) {
-    SettingsCard {
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .clip(MaterialTheme.shapes.medium)
-                    .clickable(onClick = onOpenConvert)
-                    .padding(Dimens.md),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(Icons.Rounded.SwapHoriz, contentDescription = null)
-            Spacer(Modifier.width(Dimens.sm))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.settings_convert),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-                Text(
-                    text = stringResource(R.string.settings_convert_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
+    Material3MenuGroup(
+        items =
+            listOf(
+                Material3MenuItemData(
+                    icon = { Icon(Icons.Rounded.SwapHoriz, contentDescription = null) },
+                    title = { Text(stringResource(R.string.settings_convert)) },
+                    description = { Text(stringResource(R.string.settings_convert_desc)) },
+                    onClick = onOpenConvert,
+                ),
+            ),
+        modifier = Modifier.padding(horizontal = Dimens.md),
+    )
 }
 
 @Composable

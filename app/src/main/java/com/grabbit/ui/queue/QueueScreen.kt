@@ -20,7 +20,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,6 +39,7 @@ import com.grabbit.R
 import com.grabbit.core.MimeTypes
 import com.grabbit.data.download.DownloadTask
 import com.grabbit.data.download.MediaType
+import com.grabbit.ui.components.CollapsingTopAppBar
 import com.grabbit.ui.components.DeleteConfirmationDialog
 import com.grabbit.ui.components.DeleteMode
 import com.grabbit.ui.components.EmptyState
@@ -77,8 +77,8 @@ fun QueueScreen(
         BackHandler(enabled = onCollapse != null) {
             onCollapse?.invoke()
         }
-        TopAppBar(
-            title = { Text(stringResource(R.string.queue_title)) },
+        CollapsingTopAppBar(
+            title = stringResource(R.string.queue_title),
             colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
             navigationIcon = {
                 if (onCollapse == null) {
@@ -184,19 +184,22 @@ fun QueueScreen(
         }
     }
 
-    pendingDelete?.let { (task, mode) ->
-        DeleteConfirmationDialog(
-            mode = mode,
-            onConfirm = {
+    val pending = pendingDelete
+    DeleteConfirmationDialog(
+        expanded = pending != null,
+        mode = pending?.second ?: DeleteMode.REMOVE,
+        onConfirm = {
+            if (pending != null) {
+                val (task, mode) = pending
                 when (mode) {
                     DeleteMode.REMOVE -> viewModel.remove(task.id)
                     DeleteMode.DELETE_FILE -> viewModel.deleteFromDevice(task)
                 }
-                pendingDelete = null
-            },
-            onDismiss = { pendingDelete = null },
-        )
-    }
+            }
+            pendingDelete = null
+        },
+        onDismiss = { pendingDelete = null },
+    )
 }
 
 private fun DownloadTask.mimeType(): String {

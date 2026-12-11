@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,6 +23,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.grabbit.R
 import com.grabbit.data.search.MediaSearchResult
+import com.grabbit.ui.components.CollapsingTopAppBar
 import com.grabbit.ui.theme.Dimens
 import kotlinx.coroutines.launch
 
@@ -69,8 +68,8 @@ fun HomeScreen(
             .fillMaxSize()
             .imePadding(),
     ) {
-        TopAppBar(
-            title = { Text(stringResource(R.string.home_title)) },
+        CollapsingTopAppBar(
+            title = stringResource(R.string.home_title),
             scrollBehavior = scrollBehavior,
         )
 

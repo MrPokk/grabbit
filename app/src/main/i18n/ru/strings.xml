@@ -191,6 +191,9 @@
     <string name="settings_default_container">Контейнер видео по умолчанию</string>
     <string name="settings_default_quality">Качество видео по умолчанию</string>
     <string name="settings_dynamic_color">Динамические цвета</string>
+    <string name="settings_pure_black">Чёрный AMOLED</string>
+    <string name="settings_palette_style">Палитра</string>
+    <string name="settings_contrast">Контраст</string>
     <string name="settings_dynamic_color_desc">Цвета обоев на Android 12+</string>
     <string name="settings_embed_metadata">Вшивать метаданные</string>
     <string name="settings_embed_thumbnail">Вшивать обложку</string>

@@ -34,6 +34,9 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK, BLACK }
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = true,
+    val pureBlack: Boolean = false,
+    val paletteStyle: String = "TonalSpot",
+    val contrastLevel: Double = 0.0,
     val defaultVideoHeight: Int = Defaults.VIDEO_HEIGHT,
     val defaultVideoContainer: String = Defaults.VIDEO_CONTAINER,
     val defaultAudioFormat: String = Defaults.AUDIO_FORMAT,
@@ -60,6 +63,7 @@ data class AppSettings(
 
 private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
+@Suppress("TooManyFunctions") // Theme/appearance options added on top of download + update settings.
 @Singleton
 class SettingsRepository
     @Inject
@@ -69,6 +73,9 @@ class SettingsRepository
         private object Keys {
             val THEME = stringPreferencesKey("theme")
             val DYNAMIC = booleanPreferencesKey("dynamic_color")
+            val PURE_BLACK = booleanPreferencesKey("pure_black")
+            val PALETTE_STYLE = stringPreferencesKey("palette_style")
+            val CONTRAST_LEVEL = stringPreferencesKey("contrast_level")
             val VIDEO_HEIGHT = intPreferencesKey("video_height")
             val VIDEO_CONTAINER = stringPreferencesKey("video_container")
             val AUDIO_FORMAT = stringPreferencesKey("audio_format")
@@ -107,6 +114,9 @@ class SettingsRepository
                             prefs[Keys.THEME]?.let { name -> ThemeMode.entries.firstOrNull { it.name == name } }
                                 ?: defaults.themeMode,
                         dynamicColor = prefs[Keys.DYNAMIC] ?: defaults.dynamicColor,
+                        pureBlack = prefs[Keys.PURE_BLACK] ?: defaults.pureBlack,
+                        paletteStyle = prefs[Keys.PALETTE_STYLE] ?: defaults.paletteStyle,
+                        contrastLevel = prefs[Keys.CONTRAST_LEVEL]?.toDoubleOrNull() ?: defaults.contrastLevel,
                         defaultVideoHeight = prefs[Keys.VIDEO_HEIGHT] ?: defaults.defaultVideoHeight,
                         defaultVideoContainer = prefs[Keys.VIDEO_CONTAINER] ?: defaults.defaultVideoContainer,
                         defaultAudioFormat = prefs[Keys.AUDIO_FORMAT] ?: defaults.defaultAudioFormat,
@@ -140,6 +150,12 @@ class SettingsRepository
         suspend fun setThemeMode(mode: ThemeMode) = edit { it[Keys.THEME] = mode.name }
 
         suspend fun setDynamicColor(enabled: Boolean) = edit { it[Keys.DYNAMIC] = enabled }
+
+        suspend fun setPureBlack(enabled: Boolean) = edit { it[Keys.PURE_BLACK] = enabled }
+
+        suspend fun setPaletteStyle(style: String) = edit { it[Keys.PALETTE_STYLE] = style }
+
+        suspend fun setContrastLevel(level: Double) = edit { it[Keys.CONTRAST_LEVEL] = level.toString() }
 
         suspend fun setDefaultVideoHeight(height: Int) = edit { it[Keys.VIDEO_HEIGHT] = height }
 
