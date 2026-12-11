@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -29,8 +30,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.KeyboardArrowLeft
-import androidx.compose.material.icons.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
@@ -49,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -70,6 +70,7 @@ import com.grabbit.ui.components.DownloadActionsCallbacks
 import com.grabbit.ui.components.DownloadActionsMenu
 import com.grabbit.ui.components.EmptyState
 import com.grabbit.ui.components.ListItemTransition
+import com.grabbit.ui.components.PhotoPagerControls
 import com.grabbit.ui.components.Thumbnail
 import com.grabbit.ui.components.openSavedFile
 import com.grabbit.ui.components.shareSavedFile
@@ -423,6 +424,12 @@ private fun PhotoGalleryDialog(
     val currentPage = pagerState.currentPage.coerceIn(0, entries.size - 1)
     val current = entries[currentPage]
     val hasMultiple = entries.size > 1
+    val scrollToPage: (Int) -> Unit = { targetPage ->
+        val safeTargetPage = targetPage.coerceIn(0, entries.size - 1)
+        if (safeTargetPage != pagerState.currentPage) {
+            scrollScope.launch { pagerState.animateScrollToPage(safeTargetPage) }
+        }
+    }
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(Modifier.fillMaxSize()) {
@@ -432,14 +439,21 @@ private fun PhotoGalleryDialog(
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .padding(
-                                top = Dimens.iconLg + Dimens.sm,
-                                bottom =
-                                    if (hasMultiple) {
-                                        Dimens.iconButton + Dimens.md
-                                    } else {
-                                        Dimens.iconLg + Dimens.sm
+                            .pointerInput(pagerState, entries.size) {
+                                detectTapGestures(
+                                    onTap = { offset ->
+                                        val targetPage =
+                                            if (offset.x < size.width * UiValues.MIDPOINT) {
+                                                pagerState.currentPage - 1
+                                            } else {
+                                                pagerState.currentPage + 1
+                                            }
+                                        scrollToPage(targetPage)
                                     },
+                                )
+                            }.padding(
+                                top = Dimens.iconLg + Dimens.sm,
+                                bottom = Dimens.iconLg + Dimens.sm,
                                 start = Dimens.sm,
                                 end = Dimens.sm,
                             ),
@@ -458,13 +472,7 @@ private fun PhotoGalleryDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text(
-                        text = stringResource(R.string.photo_gallery_position, currentPage + 1, entries.size),
-                        style = MaterialTheme.typography.labelLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
+                    Spacer(Modifier.weight(1f))
                     Box {
                         IconButton(onClick = { menuOpen = true }) {
                             Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.cd_more))
@@ -480,38 +488,16 @@ private fun PhotoGalleryDialog(
                     }
                 }
                 if (hasMultiple) {
-                    Row(
+                    PhotoPagerControls(
+                        currentPage = currentPage,
+                        pageCount = entries.size,
+                        onPrev = { scrollToPage(currentPage - 1) },
+                        onNext = { scrollToPage(currentPage + 1) },
                         modifier =
                             Modifier
-                                .fillMaxWidth()
                                 .align(Alignment.BottomCenter)
-                                .padding(horizontal = Dimens.sm, vertical = Dimens.xs),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        IconButton(
-                            onClick = {
-                                scrollScope.launch { pagerState.animateScrollToPage(currentPage - 1) }
-                            },
-                            enabled = currentPage > 0,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.KeyboardArrowLeft,
-                                contentDescription = stringResource(R.string.photo_previous),
-                            )
-                        }
-                        IconButton(
-                            onClick = {
-                                scrollScope.launch { pagerState.animateScrollToPage(currentPage + 1) }
-                            },
-                            enabled = currentPage < entries.size - 1,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.KeyboardArrowRight,
-                                contentDescription = stringResource(R.string.photo_next),
-                            )
-                        }
-                    }
+                                .padding(bottom = Dimens.sm, start = Dimens.sm, end = Dimens.sm),
+                    )
                 }
             }
         }

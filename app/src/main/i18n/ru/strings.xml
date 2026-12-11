@@ -137,7 +137,6 @@
         <item quantity="other">%1$d фото</item>
     </plurals>
     <string name="photo_download_sound">Скачать звук</string>
-    <string name="photo_gallery_position">%1$d / %2$d</string>
     <string name="photo_image">Изображение</string>
     <string name="photo_next">Следующее изображение</string>
     <string name="photo_previous">Предыдущее изображение</string>
