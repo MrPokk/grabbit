@@ -14,6 +14,7 @@ import androidx.compose.foundation.interaction.Interaction
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.ripple.RippleAlpha
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.LocalRippleConfiguration
@@ -25,11 +26,12 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.invalidateDraw
@@ -39,19 +41,22 @@ import kotlinx.coroutines.launch
 
 private val IndicationInset = Dimens.xxs
 private val IndicationCornerRadius = 5.dp
+private const val INSET_BOTH_SIDES = 2f
 
 private data class InsetRoundedRipple(
     private val color: State<Color>,
     private val rippleAlpha: RippleAlpha,
+    private val shape: Shape,
 ) : IndicationNodeFactory {
     override fun create(interactionSource: InteractionSource): DelegatableNode =
-        InsetRoundedRippleNode(interactionSource, color, rippleAlpha)
+        InsetRoundedRippleNode(interactionSource, color, rippleAlpha, shape)
 }
 
 private class InsetRoundedRippleNode(
     private val interactionSource: InteractionSource,
     private val color: State<Color>,
     private val rippleAlpha: RippleAlpha,
+    private val shape: Shape,
 ) : Modifier.Node(),
     DrawModifierNode {
     private val pressed = mutableSetOf<PressInteraction.Press>()
@@ -102,36 +107,35 @@ private class InsetRoundedRippleNode(
         if (stateAlpha == 0f) return
 
         val inset = IndicationInset.toPx()
-        val insetSize = Size(size.width - inset * 2, size.height - inset * 2)
+        val insetSize = Size(size.width - inset * INSET_BOTH_SIDES, size.height - inset * INSET_BOTH_SIDES)
         if (insetSize.width <= 0f || insetSize.height <= 0f) return
 
-        drawRoundRect(
-            color = color.value,
-            topLeft = Offset(inset, inset),
-            size = insetSize,
-            cornerRadius = CornerRadius(IndicationCornerRadius.toPx()),
-            alpha = stateAlpha,
-        )
+        val outline = shape.createOutline(insetSize, layoutDirection, this)
+        translate(left = inset, top = inset) {
+            drawOutline(outline = outline, color = color.value, alpha = stateAlpha)
+        }
     }
 }
 
 @Composable
-fun rememberInsetRoundedRipple(): Indication {
+fun rememberInsetRoundedRipple(shape: Shape? = null): Indication {
     val color = rememberUpdatedState(MaterialTheme.colorScheme.onSurface)
-    return remember { InsetRoundedRipple(color, RippleDefaults.RippleAlpha) }
+    val indicationShape = shape ?: RoundedCornerShape(IndicationCornerRadius)
+    return remember(indicationShape) { InsetRoundedRipple(color, RippleDefaults.RippleAlpha, indicationShape) }
 }
 
 @Composable
 fun Modifier.insetRoundedClickable(
     enabled: Boolean = true,
     onClickLabel: String? = null,
+    shape: Shape? = null,
     onClick: () -> Unit,
 ): Modifier =
     clickable(
         enabled = enabled,
         onClickLabel = onClickLabel,
         interactionSource = remember { MutableInteractionSource() },
-        indication = rememberInsetRoundedRipple(),
+        indication = rememberInsetRoundedRipple(shape),
         onClick = onClick,
     )
 
@@ -139,10 +143,11 @@ fun Modifier.insetRoundedClickable(
 fun Modifier.insetRoundedCombinedClickable(
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
+    shape: Shape? = null,
 ): Modifier =
     combinedClickable(
         interactionSource = remember { MutableInteractionSource() },
-        indication = rememberInsetRoundedRipple(),
+        indication = rememberInsetRoundedRipple(shape),
         onClick = onClick,
         onLongClick = onLongClick,
     )

@@ -47,13 +47,10 @@ internal fun NetworkSection(
         )
         SettingsBlock(title = stringResource(R.string.settings_cookies)) {
             SettingsCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(Dimens.md),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Rounded.Key, contentDescription = null)
-                    Spacer(Modifier.width(Dimens.sm))
-                    Column(Modifier.weight(1f)) {
+                Column(Modifier.fillMaxWidth().padding(Dimens.md)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Key, contentDescription = null)
+                        Spacer(Modifier.width(Dimens.sm))
                         Text(
                             text =
                                 settings.cookiesName?.let {
@@ -61,14 +58,21 @@ internal fun NetworkSection(
                                 } ?: stringResource(R.string.settings_cookies_desc),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
                         )
                     }
-                    TextButton(onClick = { cookiePicker.launch(arrayOf("*/*")) }) {
-                        Text(stringResource(R.string.action_import))
-                    }
-                    if (settings.cookiesPath != null) {
-                        TextButton(onClick = viewModel::clearCookies) {
-                            Text(stringResource(R.string.action_remove))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (settings.cookiesPath != null) {
+                            TextButton(onClick = viewModel::clearCookies) {
+                                Text(stringResource(R.string.action_remove))
+                            }
+                        }
+                        TextButton(onClick = { cookiePicker.launch(arrayOf("*/*")) }) {
+                            Text(stringResource(R.string.action_import))
                         }
                     }
                 }
@@ -159,6 +163,7 @@ internal fun ToolsSection(onOpenConvert: () -> Unit) {
                     ),
                 ),
             modifier = Modifier.padding(horizontal = Dimens.md),
+            itemGap = Dimens.xxs,
         )
     }
 }

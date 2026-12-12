@@ -141,6 +141,7 @@ internal fun TaskCard(
             }.then(
                 if (canOpen) {
                     Modifier.insetRoundedCombinedClickable(
+                        shape = ComponentShapes.CardShape,
                         onClick = {
                             haptic.press()
                             openMenu()

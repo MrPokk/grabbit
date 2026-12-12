@@ -443,7 +443,7 @@ internal fun MixToggleCard(
                 Modifier
                     .fillMaxWidth()
                     .clip(MaterialTheme.shapes.large)
-                    .insetRoundedClickable { onToggle() }
+                    .insetRoundedClickable(shape = MaterialTheme.shapes.large) { onToggle() }
                     .padding(horizontal = Dimens.md, vertical = Dimens.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {

@@ -6,6 +6,8 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -37,6 +39,7 @@ private const val TAG = "AppUpdateContent"
 private val ProgressStrokeWidth = 2.dp
 
 /** App self-update controls; compact like yt-dlp row. Text wraps, never truncated. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AppUpdateContent(viewModel: AppUpdateViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -108,7 +111,10 @@ internal fun AppUpdateContent(viewModel: AppUpdateViewModel = hiltViewModel()) {
 
         if (available != null) {
             Spacer(Modifier.height(Dimens.xs))
-            Row(horizontalArrangement = Arrangement.spacedBy(Dimens.xs)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(Dimens.xs),
+                verticalArrangement = Arrangement.spacedBy(Dimens.xs),
+            ) {
                 if (available.info.asset != null) {
                     Button(
                         onClick = viewModel::updateApp,

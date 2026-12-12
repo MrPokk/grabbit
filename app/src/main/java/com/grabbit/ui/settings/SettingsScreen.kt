@@ -30,7 +30,7 @@ import com.grabbit.ui.components.Material3MenuItemData
 import com.grabbit.ui.components.SectionHeader
 import com.grabbit.ui.theme.Dimens
 
-private val SettingsCategorySpacing = Dimens.md
+private val SettingsCategorySpacing = Dimens.xs
 
 private data class SettingsSubsection(
     val route: String,
@@ -142,9 +142,9 @@ fun SettingsScreen(
                                         onClick = { onOpenSection(subsection.route) },
                                     )
                                 },
-                            rowHorizontalPadding = Dimens.xs,
-                            rowVerticalPadding = Dimens.xxs,
-                            rowHeight = Dimens.iconButton,
+                            rowHorizontalPadding = Dimens.md,
+                            rowVerticalPadding = Dimens.sm,
+                            itemGap = Dimens.xxs,
                         )
                     }
                 }

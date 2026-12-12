@@ -73,11 +73,11 @@ fun HomeScreen(
                 Modifier.weight(1f),
             contentPadding =
                 PaddingValues(
-                    start = Dimens.screenHorizontal,
-                    end = Dimens.screenHorizontal,
+                    start = Dimens.md,
+                    end = Dimens.md,
                     top = Dimens.xxs,
                 ),
-            verticalArrangement = Arrangement.spacedBy(if (state.searchResults.isNotEmpty()) Dimens.md else Dimens.sm),
+            verticalArrangement = Arrangement.spacedBy(if (state.searchResults.isNotEmpty()) Dimens.xxs else Dimens.sm),
         ) {
             homeMediaContent(
                 state = state,

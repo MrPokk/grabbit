@@ -10,9 +10,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardColors
 import androidx.compose.material3.CardDefaults
@@ -27,8 +27,6 @@ import com.grabbit.ui.theme.ComponentShapes
 import com.grabbit.ui.theme.Motion
 
 private val MenuGroupGap = 2.dp
-private val MenuOuterCorner = 20.dp
-private val MenuInnerCorner = 5.dp
 private val MenuRowHorizontalPadding = 20.dp
 private val MenuRowVerticalPadding = 16.dp
 private val MenuIconSpacing = 16.dp
@@ -42,10 +40,11 @@ fun Material3MenuGroup(
     rowHorizontalPadding: Dp = MenuRowHorizontalPadding,
     rowVerticalPadding: Dp = MenuRowVerticalPadding,
     rowHeight: Dp? = null,
+    itemGap: Dp = MenuGroupGap,
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(MenuGroupGap),
+        verticalArrangement = Arrangement.spacedBy(itemGap),
     ) {
         items.forEachIndexed { index, item ->
             Material3MenuGroupItem(
@@ -69,27 +68,7 @@ internal fun Material3MenuGroupItem(
     rowVerticalPadding: Dp = MenuRowVerticalPadding,
     rowHeight: Dp? = null,
 ) {
-    val shape =
-        when {
-            count == 1 -> ComponentShapes.MenuGroupShape
-            index == 0 ->
-                RoundedCornerShape(
-                    topStart = MenuOuterCorner,
-                    topEnd = MenuOuterCorner,
-                    bottomStart = MenuInnerCorner,
-                    bottomEnd = MenuInnerCorner,
-                )
-
-            index == count - 1 ->
-                RoundedCornerShape(
-                    topStart = MenuInnerCorner,
-                    topEnd = MenuInnerCorner,
-                    bottomStart = MenuOuterCorner,
-                    bottomEnd = MenuOuterCorner,
-                )
-
-            else -> RoundedCornerShape(MenuInnerCorner)
-        }
+    val shape = ComponentShapes.menuGroupItemShape(index = index, count = count)
 
     val haptic = rememberGrabbitHaptics()
     Box(
@@ -99,6 +78,7 @@ internal fun Material3MenuGroupItem(
                 .animateContentSize(animationSpec = Motion.spatialDefault())
                 .insetRoundedClickable(
                     enabled = item.onClick != null,
+                    shape = shape,
                     onClick = {
                         haptic.press()
                         item.onClick?.invoke()
@@ -135,7 +115,7 @@ private fun Material3MenuItemRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .then(if (rowHeight == null) Modifier else Modifier.height(rowHeight))
+                .then(if (rowHeight == null) Modifier else Modifier.heightIn(min = rowHeight))
                 .padding(horizontal = horizontalPadding, vertical = verticalPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {

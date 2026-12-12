@@ -4,12 +4,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
+import com.grabbit.ui.theme.ComponentShapes
 
 @Composable
 fun RectangularClickable(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
+    shape: Shape? = null,
     content: @Composable () -> Unit,
 ) {
     Box(
@@ -19,6 +22,7 @@ fun RectangularClickable(
                 .insetRoundedCombinedClickable(
                     onClick = onClick,
                     onLongClick = onLongClick,
+                    shape = shape,
                 ),
     ) {
         content()
@@ -38,6 +42,7 @@ fun RectangularClickableGroupedListItem(
         onClick = onClick,
         modifier = modifier,
         onLongClick = onLongClick,
+        shape = ComponentShapes.groupedItemShape(index = index, count = count),
     ) {
         GroupedListItem(index = index, count = count) {
             content()

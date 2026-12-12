@@ -211,6 +211,7 @@ internal fun ExtrasSection(
                     ),
                 ),
             modifier = Modifier.padding(horizontal = Dimens.md),
+            itemGap = Dimens.xxs,
         )
     }
 }

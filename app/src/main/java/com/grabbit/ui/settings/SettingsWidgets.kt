@@ -209,13 +209,10 @@ internal fun FolderRow(
 ) {
     SettingsBlock(title = stringResource(R.string.settings_save_folder)) {
         SettingsCard {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(Dimens.md),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Icons.Rounded.Folder, contentDescription = null)
-                Spacer(Modifier.width(Dimens.sm))
-                Column(Modifier.weight(1f)) {
+            Column(Modifier.fillMaxWidth().padding(Dimens.md)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Folder, contentDescription = null)
+                    Spacer(Modifier.width(Dimens.sm))
                     Text(
                         text =
                             if (settings.hasCustomFolder) {
@@ -225,14 +222,21 @@ internal fun FolderRow(
                             },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
                     )
                 }
-                TextButton(onClick = onPick) {
-                    Text(stringResource(R.string.settings_pick_folder))
-                }
-                if (settings.hasCustomFolder) {
-                    TextButton(onClick = onClear) {
-                        Text(stringResource(R.string.action_remove))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (settings.hasCustomFolder) {
+                        TextButton(onClick = onClear) {
+                            Text(stringResource(R.string.action_remove))
+                        }
+                    }
+                    TextButton(onClick = onPick) {
+                        Text(stringResource(R.string.settings_pick_folder))
                     }
                 }
             }

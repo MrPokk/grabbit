@@ -265,7 +265,11 @@ internal fun PlaylistRow(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    Box(Modifier.fillMaxWidth().insetRoundedClickable(onClick = onClick)) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .insetRoundedClickable(shape = MaterialTheme.shapes.medium, onClick = onClick),
+    ) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.medium,

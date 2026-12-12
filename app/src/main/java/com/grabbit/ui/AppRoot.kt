@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -70,6 +72,14 @@ fun AppRoot(
         (currentRoute == Routes.DOWNLOAD || currentRoute == Routes.HISTORY) &&
             queueSummary.count > 0
 
+    // The bottom bar consumes the navigation-bar inset itself. Pushed screens have no bottom bar,
+    // so AppRoot pads them once; the queue screen also has no top app bar to consume the status bar.
+    val showBottomBar =
+        currentRoute == Routes.DOWNLOAD ||
+            currentRoute == Routes.HISTORY ||
+            currentRoute == Routes.SETTINGS
+    val needsStatusBarInset = currentRoute == Routes.QUEUE
+
     LaunchedEffect(currentRoute) {
         if (currentRoute != Routes.DOWNLOAD && currentRoute != Routes.HISTORY) {
             floatingState.collapse()
@@ -85,11 +95,7 @@ fun AppRoot(
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
-            if (
-                currentRoute == Routes.DOWNLOAD ||
-                currentRoute == Routes.HISTORY ||
-                currentRoute == Routes.SETTINGS
-            ) {
+            if (showBottomBar) {
                 AppBottomBar(
                     currentRoute = currentRoute,
                     onNavigate = { route -> navController.navigateToTopLevel(route) },
@@ -104,7 +110,9 @@ fun AppRoot(
             modifier =
                 Modifier
                     .padding(contentPadding)
-                    .fillMaxSize(),
+                    .fillMaxSize()
+                    .then(if (showBottomBar) Modifier else Modifier.navigationBarsPadding())
+                    .then(if (needsStatusBarInset) Modifier.statusBarsPadding() else Modifier),
         ) {
             val navEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
                 fadeIn(animationSpec = Motion.effectsFast()) +

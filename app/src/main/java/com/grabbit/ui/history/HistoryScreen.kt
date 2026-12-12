@@ -164,18 +164,17 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
     Column(Modifier.fillMaxSize()) {
         CollapsingTopAppBar(title = stringResource(R.string.history_title))
 
-        HistorySearchField(
-            query = query,
-            onQueryChange = viewModel::setQuery,
-            onClear = { viewModel.setQuery("") },
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(start = Dimens.md, top = Dimens.xs, end = Dimens.md, bottom = Dimens.xxs)
-                    .height(Dimens.iconButton),
-        )
-
         if (items.isEmpty()) {
+            HistorySearchField(
+                query = query,
+                onQueryChange = viewModel::setQuery,
+                onClear = { viewModel.setQuery("") },
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(start = Dimens.md, top = Dimens.xs, end = Dimens.md, bottom = Dimens.xxs)
+                        .height(Dimens.iconButton),
+            )
             EmptyState(
                 icon = Icons.Rounded.History,
                 title =
@@ -188,8 +187,20 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = Dimens.md, end = Dimens.md, bottom = Dimens.xl),
-                verticalArrangement = Arrangement.spacedBy(Dimens.md),
+                verticalArrangement = Arrangement.spacedBy(Dimens.xxs),
             ) {
+                item(key = "search") {
+                    HistorySearchField(
+                        query = query,
+                        onQueryChange = viewModel::setQuery,
+                        onClear = { viewModel.setQuery("") },
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(top = Dimens.xs)
+                                .height(Dimens.iconButton),
+                    )
+                }
                 itemsIndexed(historyListEntries(items), key = { _, entry -> entry.key }) { index, entry ->
                     val totalCount = historyListEntries(items).size
                     ListItemTransition {
