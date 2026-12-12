@@ -10,6 +10,7 @@ import android.text.format.DateUtils
 import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,6 +32,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -54,14 +56,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -90,6 +96,15 @@ import com.grabbit.ui.theme.Dimens
 import kotlinx.coroutines.launch
 
 private val HistoryThumbnailWidth = 56.dp
+
+/** Circular gallery action buttons (⋮ and X); smaller than the default 48dp touch target. */
+private val GallerySmallActionSize = 36.dp
+
+/** Narrowest allowed photo aspect (width / height); taller photos are cropped to keep room for the card controls. */
+private const val MAX_IMAGE_ASPECT = 1.2f
+
+/** Uniform gap between the photo and the edges of its dark card, on every side. */
+private val PhotoCardPadding: Dp = 10.dp
 
 @Composable
 private fun HistorySearchField(
@@ -478,7 +493,6 @@ private fun PhotoGalleryDialog(
     var menuOpen by remember { mutableStateOf(false) }
     val currentPage = pagerState.currentPage.coerceIn(0, entries.size - 1)
     val current = entries[currentPage]
-    val hasMultiple = entries.size > 1
     val scrollToPage: (Int) -> Unit = { targetPage ->
         val safeTargetPage = targetPage.coerceIn(0, entries.size - 1)
         if (safeTargetPage != pagerState.currentPage) {
@@ -487,48 +501,58 @@ private fun PhotoGalleryDialog(
     }
 
     Dialog(onDismissRequest = onDismiss) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
+        Column {
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = Dimens.sm),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.xs, Alignment.End),
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = Dimens.sm, vertical = Dimens.xs),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Spacer(Modifier.weight(1f))
-                    Box {
-                        IconButton(onClick = { menuOpen = true }) {
-                            Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.cd_more))
-                        }
-                        DownloadActionsMenu(
-                            expanded = menuOpen,
-                            onDismiss = { menuOpen = false },
-                            callbacks = callbacksFor(current),
-                        )
-                    }
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_close))
-                    }
+                Box {
+                    GalleryActionButton(
+                        onClick = { menuOpen = true },
+                        icon = Icons.Rounded.MoreVert,
+                        contentDescription = stringResource(R.string.cd_more),
+                    )
+                    DownloadActionsMenu(
+                        expanded = menuOpen,
+                        onDismiss = { menuOpen = false },
+                        callbacks = callbacksFor(current),
+                    )
                 }
+                GalleryActionButton(
+                    onClick = onDismiss,
+                    icon = Icons.Rounded.Close,
+                    contentDescription = stringResource(R.string.action_close),
+                )
+            }
 
-                val colorScheme = MaterialTheme.colorScheme
-                Surface(
-                    modifier = Modifier
+            BoxWithConstraints(
+                modifier =
+                    Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = Dimens.sm)
-                        .clip(RoundedCornerShape(ComponentShapes.PhotoCardCornerRadius)),
-                    color = colorScheme.surface,
+                        .padding(top = Dimens.sm),
+                contentAlignment = Alignment.Center,
+            ) {
+                val intrinsic = painterSize(entries[currentPage].uri)
+                val imageAspect = galleryImageAspect(intrinsic)
+                val (imageWidth, imageHeight) =
+                    galleryImageSize(
+                        availableWidth = (maxWidth - PhotoCardPadding * 2).coerceAtLeast(0.dp),
+                        maxHeight = (maxHeight - PhotoCardPadding * 2).coerceAtLeast(0.dp),
+                        aspect = imageAspect,
+                    )
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
                     shape = RoundedCornerShape(ComponentShapes.PhotoCardCornerRadius),
                 ) {
-                    Column(modifier = Modifier.padding(Dimens.sm)) {
-                        HorizontalPager(
-                            state = pagerState,
-                            modifier = Modifier
-                                .fillMaxWidth()
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier =
+                            Modifier
+                                .padding(PhotoCardPadding)
+                                .size(imageWidth, imageHeight)
                                 .pointerInput(pagerState, entries.size) {
                                     detectTapGestures(
                                         onTap = { offset ->
@@ -542,75 +566,91 @@ private fun PhotoGalleryDialog(
                                         },
                                     )
                                 },
-                        ) { page ->
-                            FittedRoundedImage(
-                                uri = entries[page].uri,
-                                contentDescription = stringResource(R.string.cd_thumbnail),
-                            )
-                        }
+                    ) { page ->
+                        FittedRoundedImage(
+                            uri = entries[page].uri,
+                            contentDescription = stringResource(R.string.cd_thumbnail),
+                            modifier = Modifier.fillMaxSize(),
+                        )
                     }
                 }
-
-                if (hasMultiple) {
-                    PhotoPagerControls(
-                        currentPage = currentPage,
-                        pageCount = entries.size,
-                        onPrev = { scrollToPage(currentPage - 1) },
-                        onNext = { scrollToPage(currentPage + 1) },
-                        modifier = Modifier.padding(top = Dimens.xs, bottom = Dimens.sm),
-                    )
-                }
             }
+
+            PhotoPagerControls(
+                currentPage = currentPage,
+                pageCount = entries.size,
+                onPrev = { scrollToPage(currentPage - 1) },
+                onNext = { scrollToPage(currentPage + 1) },
+                modifier =
+                    Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .padding(top = Dimens.sm),
+            )
         }
     }
 }
+
+/** Photo aspect (width / height), cropped to [MAX_IMAGE_ASPECT] for tall photos. */
+private fun galleryImageAspect(intrinsic: Size): Float =
+    if (intrinsic.width > 0f && intrinsic.height > 0f) {
+        (intrinsic.width / intrinsic.height).coerceIn(MAX_IMAGE_ASPECT, Float.MAX_VALUE)
+    } else {
+        MAX_IMAGE_ASPECT
+    }
+
+/** Largest photo of [aspect] that fits [availableWidth] and [maxHeight]; the card adds its own padding. */
+private fun galleryImageSize(
+    availableWidth: Dp,
+    maxHeight: Dp,
+    aspect: Float,
+): Pair<Dp, Dp> {
+    val fitWidth = minOf(availableWidth, maxHeight * aspect).coerceAtLeast(0.dp)
+    val fitHeight = fitWidth / aspect
+    return fitWidth to fitHeight
+}
+
+@Composable
+private fun painterSize(uri: String): Size = rememberAsyncImagePainter(model = uri).intrinsicSize
 
 @Composable
 private fun FittedRoundedImage(
     uri: String,
     contentDescription: String?,
+    modifier: Modifier = Modifier,
 ) {
     val painter = rememberAsyncImagePainter(model = uri)
-    val shape = MaterialTheme.shapes.large
-    BoxWithConstraints(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
-    ) {
-        val intrinsic = painter.intrinsicSize
-        val canFit =
-            intrinsic.width.isFinite() &&
-                intrinsic.height.isFinite() &&
-                intrinsic.width > 0f &&
-                intrinsic.height > 0f &&
-                maxWidth.value > 0f &&
-                maxHeight.value > 0f
-        if (!canFit) {
-            Image(
-                painter = painter,
-                contentDescription = contentDescription,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize().clip(shape),
-            )
-            return@BoxWithConstraints
-        }
+    Image(
+        painter = painter,
+        contentDescription = contentDescription,
+        contentScale = ContentScale.Crop,
+        modifier = modifier.clip(MaterialTheme.shapes.large),
+    )
+}
 
-        val imageAspect = intrinsic.width / intrinsic.height
-        val boxAspect = maxWidth.value / maxHeight.value
-        val (imageWidth, imageHeight) =
-            if (imageAspect > boxAspect) {
-                maxWidth to (maxWidth.value / imageAspect).dp
-            } else {
-                (maxHeight.value * imageAspect).dp to maxHeight
-            }
-        Image(
-            painter = painter,
-            contentDescription = contentDescription,
-            contentScale = ContentScale.Fit,
+/** Circular gallery action button; ⋮ and X share one style so they always stay identical. */
+@Composable
+private fun GalleryActionButton(
+    onClick: () -> Unit,
+    icon: ImageVector,
+    contentDescription: String,
+) {
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Box(
             modifier =
                 Modifier
-                    .width(imageWidth)
-                    .height(imageHeight)
-                    .clip(shape),
-        )
+                    .size(GallerySmallActionSize)
+                    .clickable(role = Role.Button, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                icon,
+                contentDescription = contentDescription,
+                modifier = Modifier.size(Dimens.iconMd),
+            )
+        }
     }
 }
