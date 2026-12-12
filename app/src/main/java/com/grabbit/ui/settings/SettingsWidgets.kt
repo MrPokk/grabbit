@@ -2,8 +2,6 @@ package com.grabbit.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,7 +11,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -34,9 +31,9 @@ import com.grabbit.R
 import com.grabbit.core.Formatters
 import com.grabbit.core.UiValues
 import com.grabbit.data.settings.AppSettings
-import com.grabbit.data.settings.ThemeMode
 import com.grabbit.ui.components.ExpressiveAlertDialog
 import com.grabbit.ui.components.ExpressiveSwitch
+import com.grabbit.ui.components.ProvideInsetHighlightShape
 import com.grabbit.ui.components.SectionHeader
 import com.grabbit.ui.components.insetRoundedClickable
 import com.grabbit.ui.theme.Dimens
@@ -55,7 +52,9 @@ internal fun SettingsCard(content: @Composable () -> Unit) {
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             ),
     ) {
-        Column { content() }
+        ProvideInsetHighlightShape(MaterialTheme.shapes.large) {
+            Column { content() }
+        }
     }
 }
 
@@ -97,40 +96,6 @@ internal fun SettingsBlock(
     Column(Modifier.fillMaxWidth()) {
         SectionHeader(text = title)
         content()
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun <T> ChipSetting(
-    title: String,
-    options: List<T>,
-    selected: T,
-    label: @Composable (T) -> String,
-    onSelect: (T) -> Unit,
-) {
-    SettingsBlock(title = title) {
-        SettingsCard {
-            FlowRow(
-                modifier = Modifier.fillMaxWidth().padding(Dimens.md),
-                horizontalArrangement = Arrangement.spacedBy(Dimens.xs),
-                verticalArrangement = Arrangement.spacedBy(Dimens.xs),
-            ) {
-                options.forEach { option ->
-                    FilterChip(
-                        selected = option == selected,
-                        onClick = { onSelect(option) },
-                        label = {
-                            Text(
-                                text = label(option),
-                                maxLines = 1,
-                                softWrap = false,
-                            )
-                        },
-                    )
-                }
-            }
-        }
     }
 }
 
@@ -284,15 +249,6 @@ internal fun ResultText(text: String) {
         modifier = Modifier.padding(top = Dimens.xs),
     )
 }
-
-@Composable
-internal fun themeLabel(mode: ThemeMode): String =
-    when (mode) {
-        ThemeMode.SYSTEM -> stringResource(R.string.theme_system)
-        ThemeMode.LIGHT -> stringResource(R.string.theme_light)
-        ThemeMode.DARK -> stringResource(R.string.theme_dark)
-        ThemeMode.BLACK -> stringResource(R.string.theme_black)
-    }
 
 @Composable
 internal fun TextInputDialog(

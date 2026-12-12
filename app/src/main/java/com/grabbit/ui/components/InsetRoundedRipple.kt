@@ -14,7 +14,6 @@ import androidx.compose.foundation.interaction.Interaction
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.ripple.RippleAlpha
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.LocalRippleConfiguration
@@ -25,6 +24,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -35,13 +35,26 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.invalidateDraw
-import androidx.compose.ui.unit.dp
+import com.grabbit.ui.theme.ComponentShapes
 import com.grabbit.ui.theme.Dimens
 import kotlinx.coroutines.launch
 
 private val IndicationInset = Dimens.xxs
-private val IndicationCornerRadius = 5.dp
 private const val INSET_BOTH_SIDES = 2f
+
+/**
+ * Shape of the rounded block an inset highlight sits in. Containers provide it so a row does not have to repeat
+ * the shape, and the highlight follows the block's own corners.
+ */
+internal val LocalInsetHighlightShape = staticCompositionLocalOf<Shape?> { null }
+
+@Composable
+internal fun ProvideInsetHighlightShape(
+    shape: Shape,
+    content: @Composable () -> Unit,
+) {
+    CompositionLocalProvider(LocalInsetHighlightShape provides shape, content = content)
+}
 
 private data class InsetRoundedRipple(
     private val color: State<Color>,
@@ -120,7 +133,7 @@ private class InsetRoundedRippleNode(
 @Composable
 fun rememberInsetRoundedRipple(shape: Shape? = null): Indication {
     val color = rememberUpdatedState(MaterialTheme.colorScheme.onSurface)
-    val indicationShape = shape ?: RoundedCornerShape(IndicationCornerRadius)
+    val indicationShape = shape ?: LocalInsetHighlightShape.current ?: ComponentShapes.HighlightShape
     return remember(indicationShape) { InsetRoundedRipple(color, RippleDefaults.RippleAlpha, indicationShape) }
 }
 
@@ -157,6 +170,7 @@ fun InsetRoundedDropdownMenuItem(
     text: @Composable () -> Unit,
     onClick: () -> Unit,
     leadingIcon: @Composable (() -> Unit)? = null,
+    trailingIcon: @Composable (() -> Unit)? = null,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val indication = rememberInsetRoundedRipple()
@@ -165,6 +179,7 @@ fun InsetRoundedDropdownMenuItem(
             text = text,
             onClick = onClick,
             leadingIcon = leadingIcon,
+            trailingIcon = trailingIcon,
             interactionSource = interactionSource,
             modifier = Modifier.indication(interactionSource, indication),
         )

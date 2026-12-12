@@ -1,23 +1,20 @@
 package com.grabbit.ui.settings
 
+import android.content.res.Resources
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.ClosedCaption
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.grabbit.R
 import com.grabbit.core.Languages
@@ -25,26 +22,64 @@ import com.grabbit.core.UiValues
 import com.grabbit.data.extract.ExtractionEnginePreference
 import com.grabbit.data.settings.AppSettings
 import com.grabbit.data.settings.ThemeMode
+import com.grabbit.ui.components.DropdownOption
 import com.grabbit.ui.components.ExpressiveSwitch
 import com.grabbit.ui.components.Material3MenuGroup
 import com.grabbit.ui.components.Material3MenuItemData
+import com.grabbit.ui.components.PaletteStylePreview
+import com.grabbit.ui.components.SettingDropdown
+import com.grabbit.ui.components.ThemeModePreview
 import com.grabbit.ui.theme.Dimens
 import com.grabbit.ui.theme.MetrolistPaletteStyles
+import com.materialkolor.PaletteStyle
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun AppearanceSection(
     settings: AppSettings,
     viewModel: SettingsViewModel,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(Dimens.sm)) {
-        ChipSetting(
-            title = stringResource(R.string.settings_theme),
-            options = ThemeMode.entries.toList(),
-            selected = settings.themeMode,
-            label = { mode -> themeLabel(mode) },
-            onSelect = viewModel::setTheme,
+    val resources = LocalContext.current.resources
+    val themeOptions =
+        listOf(
+            DropdownOption(
+                value = ThemeMode.SYSTEM,
+                label = stringResource(R.string.theme_system),
+                preview = { ThemeModePreview(ThemeMode.SYSTEM) },
+            ),
+            DropdownOption(
+                value = ThemeMode.LIGHT,
+                label = stringResource(R.string.theme_light),
+                preview = { ThemeModePreview(ThemeMode.LIGHT) },
+            ),
+            DropdownOption(
+                value = ThemeMode.DARK,
+                label = stringResource(R.string.theme_dark),
+                preview = { ThemeModePreview(ThemeMode.DARK) },
+            ),
+            DropdownOption(
+                value = ThemeMode.BLACK,
+                label = stringResource(R.string.theme_black),
+                preview = { ThemeModePreview(ThemeMode.BLACK) },
+            ),
         )
+    val paletteOptions =
+        MetrolistPaletteStyles.map { style ->
+            DropdownOption(
+                value = style.name,
+                label = paletteStyleLabel(resources, style),
+                preview = { PaletteStylePreview(style) },
+            )
+        }
+
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.sm)) {
+        SettingsCard {
+            SettingDropdown(
+                title = stringResource(R.string.settings_theme),
+                selectedValue = settings.themeMode,
+                options = themeOptions,
+                onSelect = viewModel::setTheme,
+            )
+        }
         SettingsBlock(title = stringResource(R.string.settings_section_colors)) {
             SettingsCard {
                 Column {
@@ -60,10 +95,18 @@ internal fun AppearanceSection(
                         checked = settings.pureBlack,
                         onCheckedChange = viewModel::setPureBlack,
                     )
+                    if (!settings.dynamicColor) {
+                        HorizontalDivider()
+                        SettingDropdown(
+                            title = stringResource(R.string.settings_palette_style),
+                            selectedValue = settings.paletteStyle,
+                            options = paletteOptions,
+                            onSelect = viewModel::setPaletteStyle,
+                        )
+                    }
                 }
             }
         }
-        PaletteStyleSetting(settings = settings, viewModel = viewModel)
         ContrastSetting(
             value = settings.contrastLevel,
             onChange = viewModel::setContrastLevel,
@@ -72,60 +115,61 @@ internal fun AppearanceSection(
 }
 
 @Composable
-internal fun PaletteStyleSetting(
-    settings: AppSettings,
-    viewModel: SettingsViewModel,
-) {
-    val options = MetrolistPaletteStyles
-    val selected =
-        options.firstOrNull { it.name == settings.paletteStyle }
-            ?: com.materialkolor.PaletteStyle.TonalSpot
-    ChipSetting(
-        title = stringResource(R.string.settings_palette_style),
-        options = options,
-        selected = selected,
-        label = { it.name },
-        onSelect = { viewModel.setPaletteStyle(it.name) },
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
 internal fun DownloadsSection(
     settings: AppSettings,
     viewModel: SettingsViewModel,
     onFilename: () -> Unit,
     onPickFolder: () -> Unit,
 ) {
+    val resources = LocalContext.current.resources
+    val bestLabel = stringResource(R.string.option_best)
+    val videoHeightOptions =
+        UiValues.VIDEO_HEIGHTS.map { height ->
+            DropdownOption(height, if (height == 0) bestLabel else "${height}p")
+        }
+    val containerOptions = UiValues.CONTAINERS.map { container -> DropdownOption(container, container.uppercase()) }
+    val audioFormatOptions = UiValues.AUDIO_FORMATS.map { format -> DropdownOption(format, format.uppercase()) }
+    val bitrateOptions =
+        UiValues.BITRATES.map { bitrate ->
+            DropdownOption(bitrate, resources.getString(R.string.bitrate_kbps, bitrate))
+        }
+    val extractionEngineOptions =
+        ExtractionEnginePreference.entries.map { engine ->
+            DropdownOption(engine, extractionEngineLabel(resources, engine))
+        }
+
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.sm)) {
-        ChipSetting(
-            title = stringResource(R.string.settings_default_quality),
-            options = UiValues.VIDEO_HEIGHTS,
-            selected = settings.defaultVideoHeight,
-            label = { if (it == 0) stringResource(R.string.option_best) else "${it}p" },
-            onSelect = viewModel::setVideoHeight,
-        )
-        ChipSetting(
-            title = stringResource(R.string.settings_default_container),
-            options = UiValues.CONTAINERS,
-            selected = settings.defaultVideoContainer,
-            label = { it.uppercase() },
-            onSelect = viewModel::setVideoContainer,
-        )
-        ChipSetting(
-            title = stringResource(R.string.settings_default_audio),
-            options = UiValues.AUDIO_FORMATS,
-            selected = settings.defaultAudioFormat,
-            label = { it.uppercase() },
-            onSelect = viewModel::setAudioFormat,
-        )
-        ChipSetting(
-            title = stringResource(R.string.settings_default_bitrate),
-            options = UiValues.BITRATES,
-            selected = settings.defaultAudioBitrate,
-            label = { stringResource(R.string.bitrate_kbps, it) },
-            onSelect = viewModel::setAudioBitrate,
-        )
+        SettingsCard {
+            Column {
+                SettingDropdown(
+                    title = stringResource(R.string.settings_default_quality),
+                    selectedValue = settings.defaultVideoHeight,
+                    options = videoHeightOptions,
+                    onSelect = viewModel::setVideoHeight,
+                )
+                HorizontalDivider()
+                SettingDropdown(
+                    title = stringResource(R.string.settings_default_container),
+                    selectedValue = settings.defaultVideoContainer,
+                    options = containerOptions,
+                    onSelect = viewModel::setVideoContainer,
+                )
+                HorizontalDivider()
+                SettingDropdown(
+                    title = stringResource(R.string.settings_default_audio),
+                    selectedValue = settings.defaultAudioFormat,
+                    options = audioFormatOptions,
+                    onSelect = viewModel::setAudioFormat,
+                )
+                HorizontalDivider()
+                SettingDropdown(
+                    title = stringResource(R.string.settings_default_bitrate),
+                    selectedValue = settings.defaultAudioBitrate,
+                    options = bitrateOptions,
+                    onSelect = viewModel::setAudioBitrate,
+                )
+            }
+        }
         ConcurrencySetting(
             value = settings.concurrentDownloads,
             onChange = viewModel::setConcurrency,
@@ -136,13 +180,14 @@ internal fun DownloadsSection(
             subtitle = stringResource(R.string.settings_filename_desc),
             onClick = onFilename,
         )
-        ChipSetting(
-            title = stringResource(R.string.settings_extraction_engine),
-            options = ExtractionEnginePreference.entries,
-            selected = settings.extractionEngine,
-            label = { extractionEngineLabel(it) },
-            onSelect = viewModel::setExtractionEngine,
-        )
+        SettingsCard {
+            SettingDropdown(
+                title = stringResource(R.string.settings_extraction_engine),
+                selectedValue = settings.extractionEngine,
+                options = extractionEngineOptions,
+                onSelect = viewModel::setExtractionEngine,
+            )
+        }
         FolderRow(
             settings = settings,
             onPick = onPickFolder,
@@ -151,12 +196,32 @@ internal fun DownloadsSection(
     }
 }
 
-@Composable
-private fun extractionEngineLabel(preference: ExtractionEnginePreference): String =
-    stringResource(
+private fun extractionEngineLabel(
+    resources: Resources,
+    preference: ExtractionEnginePreference,
+): String =
+    resources.getString(
         when (preference) {
             ExtractionEnginePreference.AUTO -> R.string.extraction_engine_auto
             ExtractionEnginePreference.YTDLP_ONLY -> R.string.extraction_engine_ytdlp_only
+        },
+    )
+
+private fun paletteStyleLabel(
+    resources: Resources,
+    style: PaletteStyle,
+): String =
+    resources.getString(
+        when (style) {
+            PaletteStyle.TonalSpot -> R.string.settings_palette_tonal_spot
+            PaletteStyle.Neutral -> R.string.settings_palette_neutral
+            PaletteStyle.Vibrant -> R.string.settings_palette_vibrant
+            PaletteStyle.Expressive -> R.string.settings_palette_expressive
+            PaletteStyle.Rainbow -> R.string.settings_palette_rainbow
+            PaletteStyle.FruitSalad -> R.string.settings_palette_fruit_salad
+            PaletteStyle.Monochrome -> R.string.settings_palette_monochrome
+            PaletteStyle.Fidelity -> R.string.settings_palette_fidelity
+            PaletteStyle.Content -> R.string.settings_palette_content
         },
     )
 
@@ -216,32 +281,25 @@ internal fun ExtrasSection(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun LanguageSection(
     settings: AppSettings,
     viewModel: SettingsViewModel,
 ) {
-    SettingsBlock(title = stringResource(R.string.settings_language)) {
-        SettingsCard {
-            FlowRow(
-                modifier = Modifier.fillMaxWidth().padding(Dimens.md),
-                horizontalArrangement = Arrangement.spacedBy(Dimens.xs),
-                verticalArrangement = Arrangement.spacedBy(Dimens.xs),
-            ) {
-                FilterChip(
-                    selected = settings.language == null,
-                    onClick = { viewModel.setLanguage(null) },
-                    label = { Text(stringResource(R.string.settings_language_system), maxLines = 1, softWrap = false) },
-                )
-                Languages.SUPPORTED.forEach { tag ->
-                    FilterChip(
-                        selected = settings.language == tag,
-                        onClick = { viewModel.setLanguage(tag) },
-                        label = { Text(Languages.displayName(tag), maxLines = 1, softWrap = false) },
-                    )
-                }
+    val systemLabel = stringResource(R.string.settings_language_system)
+    val languageOptions =
+        buildList {
+            add(DropdownOption<String?>(null, systemLabel))
+            Languages.SUPPORTED.forEach { tag ->
+                add(DropdownOption<String?>(tag, Languages.displayName(tag)))
             }
         }
+    SettingsCard {
+        SettingDropdown(
+            title = stringResource(R.string.settings_language),
+            selectedValue = settings.language,
+            options = languageOptions,
+            onSelect = viewModel::setLanguage,
+        )
     }
 }

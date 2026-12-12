@@ -12,6 +12,7 @@ private val LargeCorner = 28.dp
 private val ExtraLargeCorner = 32.dp
 
 private val MenuItemCorner = 8.dp
+private val HighlightCorner = 12.dp
 private val ThumbnailCorner = 12.dp
 private val SmallThumbnailCorner = 8.dp
 private val SearchItemCorner = 6.dp
@@ -36,6 +37,9 @@ object ComponentShapes {
     val MenuGroupShape = RoundedCornerShape(SmallCorner)
     val MenuExteriorShape = RoundedCornerShape(LargeCorner)
     val MenuItemShape = RoundedCornerShape(MenuItemCorner)
+
+    /** Default shape of the inset hover/press highlight when the row has no rounded container of its own. */
+    val HighlightShape = RoundedCornerShape(HighlightCorner)
     val SearchExteriorCornerRadius = MediumCorner
     val SearchItemCornerRadius = SearchItemCorner
     val ThumbnailShape = RoundedCornerShape(ThumbnailCorner)

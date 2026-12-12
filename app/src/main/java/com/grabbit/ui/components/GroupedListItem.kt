@@ -43,11 +43,13 @@ fun GroupedListItem(
         }
 
     Box(modifier.padding(bottom = if (index < count - 1) ItemGap else 0.dp)) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = shape,
-            color = container,
-            content = content,
-        )
+        ProvideInsetHighlightShape(shape = shape) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = shape,
+                color = container,
+                content = content,
+            )
+        }
     }
 }

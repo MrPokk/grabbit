@@ -31,7 +31,6 @@ import com.grabbit.ui.components.GroupedListItem
 import com.grabbit.ui.components.Thumbnail
 import com.grabbit.ui.components.insetRoundedClickable
 import com.grabbit.ui.components.rememberGrabbitHaptics
-import com.grabbit.ui.theme.ComponentShapes
 import com.grabbit.ui.theme.Dimens
 
 internal fun LazyListScope.homeSearchContent(
@@ -117,9 +116,7 @@ private fun SearchResultRow(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .insetRoundedClickable(
-                        shape = ComponentShapes.groupedItemShape(index = index, count = count),
-                    ) {
+                    .insetRoundedClickable {
                         haptic.press()
                         onClick()
                     }.padding(Dimens.xs),

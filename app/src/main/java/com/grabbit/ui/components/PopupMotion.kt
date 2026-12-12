@@ -144,15 +144,17 @@ fun ExpressiveDropdownMenu(
                 tonalElevation = MenuDefaults.TonalElevation,
                 shadowElevation = MenuDefaults.ShadowElevation,
             ) {
-                Column(
-                    modifier =
-                        Modifier
-                            .padding(vertical = MenuVerticalPadding)
-                            .width(IntrinsicSize.Max)
-                            .verticalScroll(rememberScrollState())
-                            .fillMaxWidth(),
-                ) {
-                    content()
+                ProvideInsetHighlightShape(shape) {
+                    Column(
+                        modifier =
+                            Modifier
+                                .padding(vertical = MenuVerticalPadding)
+                                .width(IntrinsicSize.Max)
+                                .verticalScroll(rememberScrollState())
+                                .fillMaxWidth(),
+                    ) {
+                        content()
+                    }
                 }
             }
         }

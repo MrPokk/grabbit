@@ -39,14 +39,19 @@ fun GrabbitTheme(
 
     val context = LocalContext.current
     val baseScheme =
-        when {
-            dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
-                if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        remember(themeMode, darkTheme, dynamicColor, seedColor, paletteStyle, contrastLevel) {
+            when {
+                dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
+                    if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
 
-            darkTheme -> themeColorScheme(seedColor, true, paletteStyle, contrastLevel)
-            else -> themeColorScheme(seedColor, false, paletteStyle, contrastLevel)
+                darkTheme -> themeColorScheme(seedColor, true, paletteStyle, contrastLevel)
+                else -> themeColorScheme(seedColor, false, paletteStyle, contrastLevel)
+            }
         }
-    val rawScheme = if (darkTheme && applyPureBlack) baseScheme.pureBlack() else baseScheme
+    val rawScheme =
+        remember(baseScheme, darkTheme, applyPureBlack) {
+            if (darkTheme && applyPureBlack) baseScheme.pureBlack() else baseScheme
+        }
     val motionScheme = remember { MotionScheme.expressive() }
     val colorScheme = animateColorScheme(rawScheme, motionScheme)
 

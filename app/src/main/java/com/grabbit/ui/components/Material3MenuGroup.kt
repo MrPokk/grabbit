@@ -71,35 +71,36 @@ internal fun Material3MenuGroupItem(
     val shape = ComponentShapes.menuGroupItemShape(index = index, count = count)
 
     val haptic = rememberGrabbitHaptics()
-    Box(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .animateContentSize(animationSpec = Motion.spatialDefault())
-                .insetRoundedClickable(
-                    enabled = item.onClick != null,
-                    shape = shape,
-                    onClick = {
-                        haptic.press()
-                        item.onClick?.invoke()
-                    },
-                ),
-    ) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = shape,
-            colors =
-                item.cardColors ?: CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+    ProvideInsetHighlightShape(shape = shape) {
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .animateContentSize(animationSpec = Motion.spatialDefault())
+                    .insetRoundedClickable(
+                        enabled = item.onClick != null,
+                        onClick = {
+                            haptic.press()
+                            item.onClick?.invoke()
+                        },
+                    ),
         ) {
-            Material3MenuItemRow(
-                item = item,
-                horizontalPadding = rowHorizontalPadding,
-                verticalPadding = rowVerticalPadding,
-                rowHeight = rowHeight,
-            )
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = shape,
+                colors =
+                    item.cardColors ?: CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            ) {
+                Material3MenuItemRow(
+                    item = item,
+                    horizontalPadding = rowHorizontalPadding,
+                    verticalPadding = rowVerticalPadding,
+                    rowHeight = rowHeight,
+                )
+            }
         }
     }
 }
