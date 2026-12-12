@@ -45,6 +45,9 @@ object ComponentShapes {
     val ThumbnailShape = RoundedCornerShape(ThumbnailCorner)
     val SmallThumbnailShape = RoundedCornerShape(SmallThumbnailCorner)
 
+    /** Photo gallery dialog card; slightly larger than the image clip (shapes.large = 28dp). */
+    val PhotoCardCornerRadius = 36.dp
+
     /** Rows of a grouped list: the first row rounds its top, the last its bottom. */
     fun groupedItemShape(
         index: Int,

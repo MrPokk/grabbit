@@ -487,43 +487,15 @@ private fun PhotoGalleryDialog(
     }
 
     Dialog(onDismissRequest = onDismiss) {
-        Surface(Modifier.fillMaxSize()) {
-            Box(Modifier.fillMaxSize()) {
-                HorizontalPager(
-                    state = pagerState,
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .pointerInput(pagerState, entries.size) {
-                                detectTapGestures(
-                                    onTap = { offset ->
-                                        val targetPage =
-                                            if (offset.x < size.width * UiValues.MIDPOINT) {
-                                                pagerState.currentPage - 1
-                                            } else {
-                                                pagerState.currentPage + 1
-                                            }
-                                        scrollToPage(targetPage)
-                                    },
-                                )
-                            }.padding(
-                                top = Dimens.iconLg + Dimens.sm,
-                                bottom = Dimens.iconLg + Dimens.sm,
-                                start = Dimens.sm,
-                                end = Dimens.sm,
-                            ),
-                ) { page ->
-                    FittedRoundedImage(
-                        uri = entries[page].uri,
-                        contentDescription = stringResource(R.string.cd_thumbnail),
-                    )
-                }
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
                 Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .align(Alignment.TopCenter)
-                            .padding(horizontal = Dimens.sm, vertical = Dimens.xs),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Dimens.sm, vertical = Dimens.xs),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
@@ -542,16 +514,50 @@ private fun PhotoGalleryDialog(
                         Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_close))
                     }
                 }
+
+                val colorScheme = MaterialTheme.colorScheme
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Dimens.sm)
+                        .clip(RoundedCornerShape(ComponentShapes.PhotoCardCornerRadius)),
+                    color = colorScheme.surface,
+                    shape = RoundedCornerShape(ComponentShapes.PhotoCardCornerRadius),
+                ) {
+                    Column(modifier = Modifier.padding(Dimens.sm)) {
+                        HorizontalPager(
+                            state = pagerState,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .pointerInput(pagerState, entries.size) {
+                                    detectTapGestures(
+                                        onTap = { offset ->
+                                            val targetPage =
+                                                if (offset.x < size.width * UiValues.MIDPOINT) {
+                                                    pagerState.currentPage - 1
+                                                } else {
+                                                    pagerState.currentPage + 1
+                                                }
+                                            scrollToPage(targetPage)
+                                        },
+                                    )
+                                },
+                        ) { page ->
+                            FittedRoundedImage(
+                                uri = entries[page].uri,
+                                contentDescription = stringResource(R.string.cd_thumbnail),
+                            )
+                        }
+                    }
+                }
+
                 if (hasMultiple) {
                     PhotoPagerControls(
                         currentPage = currentPage,
                         pageCount = entries.size,
                         onPrev = { scrollToPage(currentPage - 1) },
                         onNext = { scrollToPage(currentPage + 1) },
-                        modifier =
-                            Modifier
-                                .align(Alignment.BottomCenter)
-                                .padding(bottom = Dimens.sm, start = Dimens.sm, end = Dimens.sm),
+                        modifier = Modifier.padding(top = Dimens.xs, bottom = Dimens.sm),
                     )
                 }
             }
