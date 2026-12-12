@@ -99,7 +99,13 @@ internal fun UrlCard(
                     color = MaterialTheme.colorScheme.surfaceContainer,
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = Dimens.md, vertical = Dimens.xxs),
+                        modifier =
+                            Modifier.padding(
+                                start = Dimens.md,
+                                end = if (selectedPlatform == null) Dimens.md else Dimens.xxs,
+                                top = Dimens.xxs,
+                                bottom = Dimens.xxs,
+                            ),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
