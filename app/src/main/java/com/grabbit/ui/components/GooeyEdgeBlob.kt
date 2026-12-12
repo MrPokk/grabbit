@@ -27,14 +27,14 @@ import androidx.compose.ui.unit.dp
 import com.grabbit.core.UiValues
 import com.grabbit.ui.theme.Dimens
 
-private const val GOO_ALPHA_GAIN = 39f
-private const val GOO_ALPHA_OFFSET_BYTE = -5000f
+private const val GOO_ALPHA_GAIN = 140f
+private const val GOO_ALPHA_OFFSET_BYTE = 255f * (0.5f - 0.5f * GOO_ALPHA_GAIN)
 
 private const val GOO_EDGE_FIELD_MIDPOINT = 0.5f
 
 private const val GOO_WINDOW_FACTOR = 2f
 
-private const val GOO_STRIP_STEP_DP = 1f
+private const val GOO_STRIP_STEP_DP = 0.5f
 private const val GOO_FULL_ALPHA = 1f
 private const val GOO_CLEAR_ALPHA = 0f
 private const val GOO_HALF = 0.5f
@@ -81,7 +81,7 @@ if (uHalo > 0.0) {
                     }
                     float a = aCircle + aFlat * (1.0 - aCircle);
                     a = a + aEdge * (1.0 - a);
-                    float k = clamp(39.0 * a - 19.6, 0.0, 1.0);
+                    float k = clamp(140.0 * a - 69.5, 0.0, 1.0);
                     return half4(uColor.rgb * k, k);
                     }
                     """
