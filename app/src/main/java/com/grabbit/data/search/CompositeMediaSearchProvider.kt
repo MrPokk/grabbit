@@ -54,7 +54,7 @@ class CompositeMediaSearchProvider
                     }
                 } catch (e: CancellationException) {
                     throw e
-                } catch (e: Exception) {
+                } catch (e: Throwable) {
                     // Surface provider failures: log via AppLog and rethrow, never swallow into an empty list.
                     AppLog.e(TAG, "provider=${provider.javaClass.simpleName} platform=$platform search failed", e)
                     throw e

@@ -86,7 +86,7 @@ class YouTubeMediaSearchProvider
                 newPipe.searchYouTube(query, limit, trace)
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 AppLog.e(TAG, "newpipe search failed, falling back to yt-dlp", e)
                 emptyList()
             }
@@ -109,7 +109,7 @@ class YouTubeMediaSearchProvider
                 throw e
             } catch (e: InfoException) {
                 throw SearchException(e.error, e)
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 AppLog.e(TAG, "search failed", e)
                 throw SearchException(ErrorMapper.fromThrowable(e), e)
             }
