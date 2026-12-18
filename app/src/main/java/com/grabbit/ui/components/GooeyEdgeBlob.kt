@@ -1,11 +1,13 @@
 package com.grabbit.ui.components
 
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RadialGradient
+import android.graphics.RectF
 import android.graphics.RuntimeShader
 import android.graphics.Shader
 import android.os.Build
@@ -35,6 +37,10 @@ private const val GOO_EDGE_FIELD_MIDPOINT = 0.5f
 private const val GOO_WINDOW_FACTOR = 2f
 
 private const val GOO_STRIP_STEP_DP = 0.5f
+// Legacy path renders the strip field at reduced resolution; hardware bilinear upscaling then
+// interpolates across strip rows, so the contrast threshold no longer snaps into a staircase.
+
+private const val GOO_FALLBACK_DOWNSCALE = 0.5f
 private const val GOO_FULL_ALPHA = 1f
 private const val GOO_CLEAR_ALPHA = 0f
 private const val GOO_HALF = 0.5f
@@ -212,26 +218,31 @@ private fun GooField.applyTo(shader: RuntimeShader) {
     shader.setFloatUniform("uDepth", depth)
 }
 
-// Legacy path: the same summed field, quantised into horizontal strips (T and w are constant across a strip)
-// and thresholded once for the whole layer by the alpha contrast matrix.
+// Legacy path: the same summed field, quantised into horizontal strips (T and w are constant across a strip),
+// rendered into a small bitmap, bilinearly upscaled and thresholded once for the whole layer.
 private fun DrawScope.drawStrips(
     field: GooField,
     step: Float,
     colorArgb: Int,
 ) {
+    val width = (size.width * GOO_FALLBACK_DOWNSCALE).toInt().coerceAtLeast(1)
+    val height = (size.height * GOO_FALLBACK_DOWNSCALE).toInt().coerceAtLeast(1)
+    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val fieldCanvas = Canvas(bitmap)
+    val scaleX = width / size.width
+    val scaleY = height / size.height
+    fieldCanvas.scale(scaleX, scaleY)
+
+    drawFlatField(fieldCanvas, field, colorArgb)
+    drawCircleField(fieldCanvas, field.center, field.radius, field.halo, colorArgb)
+    drawEdgeStrips(fieldCanvas, field, step / scaleY, colorArgb)
+
+    val paint =
+        Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+            colorFilter = ColorMatrixColorFilter(gooContrastMatrix())
+        }
     drawIntoCanvas { canvas ->
-        val native = canvas.nativeCanvas
-        val layerPaint =
-            Paint().apply {
-                colorFilter = ColorMatrixColorFilter(gooContrastMatrix())
-            }
-        val layer = native.saveLayer(0f, 0f, size.width, size.height, layerPaint)
-
-        drawFlatField(native, field, colorArgb)
-        drawCircleField(native, field.center, field.radius, field.halo, colorArgb)
-        drawEdgeStrips(native, field, step, colorArgb)
-
-        native.restoreToCount(layer)
+        canvas.nativeCanvas.drawBitmap(bitmap, null, RectF(0f, 0f, size.width, size.height), paint)
     }
 }
 
