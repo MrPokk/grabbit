@@ -300,10 +300,8 @@ class HomeViewModel
                         if (searchGeneration == generation) {
                             _state.update { it.copy(searchError = e.error, searchResults = emptyList()) }
                         }
-                    } catch (e: Throwable) {
+                    } catch (e: Exception) {
                         // Provider errors must not be silently swallowed; log and surface them.
-                        // Catches Throwable (not just Exception) so library Errors on old Android
-                        // surface as a search error instead of crashing the process.
                         AppLog.e(HOME_TAG, "search failed with unexpected error", e)
                         if (searchGeneration == generation) {
                             _state.update {

@@ -77,6 +77,7 @@ class YouTubeMediaSearchProvider
             return results
         }
 
+        @Suppress("TooGenericExceptionCaught") // NewPipe boundary: old-Android Errors fall back, not crash.
         private suspend fun searchWithNewPipe(
             query: String,
             limit: Int,
@@ -91,6 +92,7 @@ class YouTubeMediaSearchProvider
                 emptyList()
             }
 
+        @Suppress("TooGenericExceptionCaught") // yt-dlp boundary: old-Android Errors become search errors, not crashes.
         private suspend fun searchWithYtDlp(
             query: String,
             limit: Int,
