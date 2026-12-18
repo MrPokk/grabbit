@@ -86,6 +86,7 @@ class EngineRouter
             preference: ExtractionEnginePreference,
         ): EngineKind = EngineRouting.kindFor(url, preference)
 
+        @Suppress("TooGenericExceptionCaught") // NewPipe boundary: old-Android Errors fall back, not crash.
         suspend fun fetch(
             url: String,
             loadMixAsPlaylist: Boolean,
@@ -117,7 +118,7 @@ class EngineRouter
             } catch (e: InfoException) {
                 AppLog.e(TAG, "newpipe fetch failed, falling back to yt-dlp: ${e.message}", e)
                 fallbackFetch(normalizedUrl, loadMixAsPlaylist, processId, bypassCache, trace)
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 AppLog.e(TAG, "newpipe fetch failed, falling back to yt-dlp: ${e.message}", e)
                 fallbackFetch(normalizedUrl, loadMixAsPlaylist, processId, bypassCache, trace)
             }
@@ -128,6 +129,7 @@ class EngineRouter
             newPipe.cancelFetch(processId)
         }
 
+        @Suppress("TooGenericExceptionCaught") // NewPipe boundary: old-Android Errors fall back, not crash.
         suspend fun download(
             spec: DownloadSpec,
             onProgress: (progress: Float, etaSeconds: Long, line: String) -> Unit,
@@ -149,7 +151,7 @@ class EngineRouter
             } catch (e: DownloadException) {
                 AppLog.e(TAG, "newpipe download failed, falling back to yt-dlp: ${e.message}", e)
                 fallbackDownload(spec, onProgress, e)
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 AppLog.e(TAG, "newpipe download failed, falling back to yt-dlp: ${e.message}", e)
                 fallbackDownload(spec, onProgress, e)
             }
